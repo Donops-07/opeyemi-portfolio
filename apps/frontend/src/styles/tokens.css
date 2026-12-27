@@ -1,0 +1,145 @@
+:root {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  --font-syne: "Syne", "Space Grotesk", sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --rail-w: 68px;
+  --mobile-dock-h: 66px;
+
+  /* Default: Gate Matte Architectural Grid */
+  --paper-bg: #0d0e10;
+  --paper-ink: #f3f1ea;
+  --paper-muted: #98978f;
+  --paper-grid: rgba(243, 241, 234, 0.065);
+
+  --dark-bg: #0d0e10;
+  --dark-card: #15171a;
+  --dark-ink: #f3f1ea;
+  --dark-muted: #98978f;
+  --dark-grid: rgba(243, 241, 234, 0.065);
+
+  --accent: #3bff6f;
+  --accent-ink: #0b0c0e;
+  --accent-alt: #38e8ff;
+  --display-font: var(--font-syne);
+}
+
+/* =================================================
+   THEME 1: CLIENT — WARM ALABASTER ↔ MATTE INK + BRASS
+   ================================================= */
+[data-theme="client"] {
+  --paper-bg: #f5efe4;
+  --paper-ink: #111110;
+  --paper-muted: #5a554c;
+  --paper-grid: rgba(17, 17, 16, 0.065);
+
+  --dark-bg: #111110;
+  --dark-card: #1a1a18;
+  --dark-ink: #f5efe4;
+  --dark-muted: #a39d92;
+  --dark-grid: rgba(245, 239, 228, 0.07);
+
+  --accent: #e5a00d;
+  --accent-ink: #111110;
+  --accent-alt: #1f2937;
+  --display-font: var(--font-syne);
+}
+
+/* =================================================
+   THEME 2: DEVELOPER — MATTE CHARCOAL ↔ CHALK + ACID MINT
+   ================================================= */
+[data-theme="developer"] {
+  --paper-bg: #f2f1ec;
+  --paper-ink: #0b0c0e;
+  --paper-muted: #55585f;
+  --paper-grid: rgba(11, 12, 14, 0.065);
+
+  --dark-bg: #0b0c0e;
+  --dark-card: #131518;
+  --dark-ink: #f2f1ec;
+  --dark-muted: #8f96a3;
+  --dark-grid: rgba(242, 241, 236, 0.065);
+
+  --accent: #3bff6f;
+  --accent-ink: #0b0c0e;
+  --accent-alt: #38e8ff;
+  --display-font: var(--font-display);
+}
+
+/* =================================================
+   THEME 3: CASUAL — WARM BUTTER SAND ↔ ESPRESSO + TERRACOTTA
+   ================================================= */
+[data-theme="casual"] {
+  --paper-bg: #faf3e0;
+  --paper-ink: #1a1614;
+  --paper-muted: #5f5349;
+  --paper-grid: rgba(26, 22, 20, 0.06);
+
+  --dark-bg: #1a1614;
+  --dark-card: #251f1c;
+  --dark-ink: #faf3e0;
+  --dark-muted: #b3a496;
+  --dark-grid: rgba(250, 243, 224, 0.07);
+
+  --accent: #e05a33;
+  --accent-ink: #fffaf3;
+  --accent-alt: #1f6e6a;
+  --display-font: var(--font-serif);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: var(--paper-bg);
+  color: var(--paper-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-theme="developer"],
+[data-theme="gate"] {
+  background-color: var(--dark-bg);
+  color: var(--dark-ink);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: transparent;
+  transition: background-color 0.55s ease, color 0.4s ease;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

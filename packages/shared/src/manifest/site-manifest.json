@@ -1,0 +1,165 @@
+{
+  "$schema": "urn:portfolio:site-manifest",
+  "version": "2.2.0",
+  "developer": {
+    "name": "Ogunshina Opeyemi Alabi",
+    "role": "Full-Stack & Backend Systems Engineer | AI/ML Focus | Academic Director II (FOCITSA, UNIOSUN)",
+    "github": "https://github.com/Donops-07",
+    "linkedin": "https://www.linkedin.com/in/opeyemi-ogunshina/",
+    "twitter": "https://x.com/Ogunshina052776",
+    "instagram": "https://instagram.com/ogunshina07"
+  },
+  "routes": [
+    {
+      "id": "route-home",
+      "path": "/",
+      "title": "Ogunshina Opeyemi Alabi | Full-Stack & Backend Systems Engineer",
+      "description": "Executive summary, academic leadership, and persona-tailored systems overview",
+      "anchors": [
+        { "id": "hero", "selector": "#section-hero", "label": "Executive Summary" },
+        { "id": "persona-selector", "selector": "#section-personas", "label": "Perspective Switcher" }
+      ],
+      "personaWeights": { "recruiter": 10, "developer": 10, "casual": 10 },
+      "keywords": ["home", "overview", "intro", "opeyemi", "ooa", "donops-07", "academic director", "focitsa", "osun state university"]
+    },
+    {
+      "id": "route-projects",
+      "path": "/projects",
+      "title": "Production Systems & Case Studies",
+      "description": "ScrapZero 2D guillotine glass optimizer, WhatsApp AI Socratic Tutor, RightAware.ng, Kolawole & Co., and FOCIT Digital Ecosystem",
+      "anchors": [
+        { "id": "scrapzero", "selector": "#section-scrapzero", "label": "ScrapZero 2D Glass Optimization" },
+        { "id": "whatsapp-tutor", "selector": "#section-whatsapp-tutor", "label": "WhatsApp AI Socratic Tutor" },
+        { "id": "kac-platform", "selector": "#section-kac", "label": "Kolawole & Co. (kacfirms.com)" },
+        { "id": "focit-portal", "selector": "#section-focit", "label": "FOCIT Digital Ecosystem (focitsa.org)" }
+      ],
+      "personaWeights": { "recruiter": 10, "developer": 10, "casual": 8 },
+      "keywords": [
+        "projects",
+        "scrapzero",
+        "glass cutting",
+        "zero kerf",
+        "piscina",
+        "worker threads",
+        "pdfmake",
+        "whatsapp tutor",
+        "socratic",
+        "rightaware",
+        "kolawole",
+        "kacfirms",
+        "focit",
+        "focitsa",
+        "focitsa.org",
+        "lms",
+        "focitsa-kb",
+        "qr studio",
+        "muytech"
+      ]
+    },
+    {
+      "id": "route-architecture",
+      "path": "/architecture",
+      "title": "Advanced Systems Architecture & Invariants",
+      "description": "Worker pool concurrency, PostgreSQL (Neon), Upstash Redis & QStash, RAG pipelines, and zero-trust boundaries",
+      "anchors": [
+        { "id": "worker-pool", "selector": "#section-worker-pool", "label": "Piscina Worker Concurrency" },
+        { "id": "distributed-cache", "selector": "#section-distributed-cache", "label": "Distributed Redis Caching" },
+        { "id": "vector-search", "selector": "#section-vector-search", "label": "Socratic RAG Pipeline" }
+      ],
+      "personaWeights": { "recruiter": 8, "developer": 10, "casual": 5 },
+      "keywords": [
+        "architecture",
+        "worker threads",
+        "concurrency",
+        "event loop",
+        "caching",
+        "postgresql",
+        "neon",
+        "qstash",
+        "piscina",
+        "rag",
+        "moodle bff",
+        "invariants",
+        "state boundary"
+      ]
+    },
+    {
+      "id": "route-impact",
+      "path": "/impact",
+      "title": "Leadership, Teaching & Engineering Path",
+      "description": "Academic Director II (FOCITSA, UNIOSUN), peer STEM tutorials, BeTechified bootcamp, and SIWES I at Community Innovation Hub",
+      "anchors": [
+        { "id": "leadership", "selector": "#section-leadership", "label": "Academic & Community Leadership" },
+        { "id": "metrics", "selector": "#section-impact-metrics", "label": "Engineering & Community Reach" }
+      ],
+      "personaWeights": { "recruiter": 9, "developer": 7, "casual": 10 },
+      "keywords": [
+        "leadership",
+        "academic director",
+        "focitsa",
+        "community innovation hub",
+        "siwes",
+        "betechified",
+        "tutorials",
+        "teaching",
+        "bootcamp",
+        "ai",
+        "ml"
+      ]
+    },
+    {
+      "id": "route-contact",
+      "path": "/contact",
+      "title": "Initiate Contact & Contract Sprints",
+      "description": "Inquire for backend architecture sprints, industrial optimization, or contract leadership",
+      "anchors": [
+        { "id": "contact-form", "selector": "#section-contact-form", "label": "Contact Form" },
+        { "id": "direct-channels", "selector": "#section-direct-channels", "label": "Direct Channels" }
+      ],
+      "personaWeights": { "recruiter": 10, "developer": 8, "casual": 8 },
+      "keywords": [
+        "contact",
+        "hire",
+        "email",
+        "contract",
+        "availability",
+        "consulting",
+        "sprint",
+        "rates",
+        "message",
+        "linkedin",
+        "github",
+        "twitter"
+      ]
+    }
+  ],
+  "globalAnchors": [
+    "#section-hero",
+    "#section-personas",
+    "#section-scrapzero",
+    "#section-whatsapp-tutor",
+    "#section-kac",
+    "#section-focit",
+    "#section-worker-pool",
+    "#section-distributed-cache",
+    "#section-vector-search",
+    "#section-leadership",
+    "#section-impact-metrics",
+    "#section-contact-form",
+    "#section-direct-channels",
+    "#section-client-hero",
+    "#section-client-roi",
+    "#section-client-cases",
+    "#section-client-engagements",
+    "#section-client-contact",
+    "#section-dev-hero",
+    "#section-dev-architecture",
+    "#section-dev-systems",
+    "#section-dev-benchmarks",
+    "#section-dev-contact",
+    "#section-casual-hero",
+    "#section-casual-story",
+    "#section-casual-community",
+    "#section-casual-connect"
+  ]
+}

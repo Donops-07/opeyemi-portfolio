@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="gate" data-stage="gate">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Ogunshina Opeyemi Alabi (OOA) | Interactive 3D Systems &amp; Web Portfolio</title>
+    <meta
+      name="description"
+      content="Tactile Three.js 3D portfolio of Ogunshina Opeyemi Alabi (OOA / @Donops-07) — Full-Stack &amp; Backend Systems Engineer (AI/ML Focus) and Academic Director II at FOCITSA, Osun State University."
+    />
+    <link rel="icon" type="image/png" href="/ope_favicon-removebg-preview.png" />
+
+    <meta property="og:title" content="Ogunshina Opeyemi Alabi | 3D Interactive Portfolio" />
+    <meta
+      property="og:description"
+      content="Pick your perspective (Client, Developer, or Casual Visitor) to explore bespoke interactive 3D centerpieces guided by Don Ops."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/ooa-logo.png" />
+
+    <!-- Synchronous Zero-FOIT Theme & Stage Resolver -->
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var rawParam = params.get("persona") || params.get("view");
+          var stored = localStorage.getItem("opeyemi_3d_persona");
+          var candidate = (rawParam || stored || "").toLowerCase().trim();
+          var normalized =
+            candidate === "recruiter" || candidate === "client"
+              ? "client"
+              : candidate === "developer"
+              ? "developer"
+              : candidate === "casual"
+              ? "casual"
+              : null;
+
+          if (normalized) {
+            document.documentElement.setAttribute("data-theme", normalized);
+            document.documentElement.setAttribute("data-stage", "active");
+          } else {
+            document.documentElement.setAttribute("data-theme", "gate");
+            document.documentElement.setAttribute("data-stage", "gate");
+          }
+        } catch (_err) {
+          document.documentElement.setAttribute("data-theme", "gate");
+          document.documentElement.setAttribute("data-stage", "gate");
+        }
+      })();
+    </script>
+
+    <!-- Editorial Display, Technical Hardware & Serif Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

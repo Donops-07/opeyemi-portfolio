@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs & caches
+dist/
+build/
+.turbo/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Unused local public assets (kept on disk, excluded from repo)
+apps/frontend/public/ai-pa-look.jfif
+apps/frontend/public/Gemini_Generated_Image_tecw4ptecw4ptecw.jfif
+apps/frontend/public/IMG_20251020_114854.jpg
+apps/frontend/public/IMG_20251020_114913.jpg
+apps/frontend/public/IMG_20251020_115206.jpg
+apps/frontend/public/logo-template.jfif
+apps/frontend/public/logo.jfif
+apps/frontend/public/ope_favicon.png
+apps/frontend/public/pa-orb-avatar.png
+apps/frontend/public/PXL_20260816_090552425.PORTRAIT.jpg
+apps/frontend/public/PXL_20260821_084008341.jpg
+apps/frontend/public/PXL_20260910_115544333.jpg
+apps/frontend/public/PXL_20260917_082236800.jpg
+apps/frontend/public/PXL_20260928_155909347.PORTRAIT.jpg
+apps/frontend/public/PXL_20261008_104230057.jpg
+apps/frontend/public/PXL_20261008_104238978.jpg
+apps/frontend/public/PXL_20261008_104241746.jpg
+apps/frontend/public/PXL_20261008_104258980.jpg
+apps/frontend/public/WA_1777750975594.jpeg

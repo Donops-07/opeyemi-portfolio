@@ -1,0 +1,580 @@
+/* =================================================
+   TRANSPARENT 3D STAGE, HOVER TAG & STEPPED BOOT
+   ================================================= */
+.app-root {
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Never blocks clicks on HTML UI; z-index & blur managed directly by SceneEngine */
+.webgl-stage-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  transition: filter 0.25s ease-out;
+}
+
+.webgl-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.three-hover-tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 75;
+  pointer-events: none;
+  opacity: 0;
+  padding: 5px 10px;
+  background: #0b0c0e;
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+  transition: opacity 0.14s ease;
+}
+
+.fallback-status-bar {
+  position: fixed;
+  bottom: 14px;
+  left: 84px;
+  z-index: 65;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: var(--dark-bg);
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.fallback-enable-btn {
+  padding: 3px 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.fallback-enable-btn:hover,
+.fallback-enable-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
+}
+
+/* Stepped Tactical Boot Loader */
+.boot-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background-color: #0d0e10;
+  background-image: linear-gradient(rgba(243, 241, 234, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(243, 241, 234, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+  color: #f3f1ea;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.boot-veil.is-dissolving {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.boot-inner {
+  width: min(560px, 88vw);
+}
+
+.boot-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.74rem;
+  color: #98978f;
+  margin-bottom: 12px;
+}
+
+.boot-counter {
+  font-family: var(--font-syne);
+  font-size: clamp(4.2rem, 12vw, 7.2rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: #3bff6f;
+  margin-bottom: 18px;
+}
+
+.boot-bar-shell {
+  width: 100%;
+  height: 10px;
+  border: 2px solid #3bff6f;
+  padding: 2px;
+  margin-bottom: 14px;
+}
+
+.boot-bar-fill {
+  height: 100%;
+  background: #3bff6f;
+  transition: width 0.08s steps(3);
+}
+
+.boot-caption {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #b8b6ad;
+}
+
+/* =================================================
+   FRAMELESS TACTILE LANDING GATE (ZERO MODAL BOX)
+   ================================================= */
+.gate-stage {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 32px 34px;
+  background-color: #0d0e10;
+  background-image: linear-gradient(rgba(243, 241, 234, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(243, 241, 234, 0.055) 1px, transparent 1px);
+  background-size: 40px 40px;
+  color: #f3f1ea;
+  transition: opacity 0.34s ease, transform 0.34s ease;
+}
+
+.gate-stage.is-morphing-out {
+  opacity: 0;
+  transform: translateX(-32px);
+}
+
+.gate-topbar {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: #b8b6ad;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(243, 241, 234, 0.14);
+}
+
+.gate-wordmark {
+  font-weight: 700;
+  color: #f3f1ea;
+}
+
+.gate-hero-backdrop {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 36vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 2vh;
+  pointer-events: none;
+  user-select: none;
+}
+
+.gate-giant-name {
+  font-family: var(--font-syne);
+  font-size: clamp(3.8rem, 13.5vw, 11.5rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.88;
+  color: rgba(243, 241, 234, 0.1);
+}
+
+.gate-2d-badge {
+  margin-top: 18px;
+  padding: 6px 12px;
+  border: 1.5px solid #3bff6f;
+  color: #3bff6f;
+  font-size: 0.74rem;
+}
+
+.gate-controls-band {
+  position: relative;
+  z-index: 14;
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.gate-pa-speech-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: rgba(13, 14, 16, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(243, 241, 234, 0.22);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+}
+
+.gate-pa-tag {
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #3bff6f;
+  color: #0b0c0e;
+  letter-spacing: 0.08em;
+}
+
+.gate-pa-line {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.4vw, 1.08rem);
+  color: #f3f1ea;
+  line-height: 1.45;
+}
+
+.gate-triggers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.gate-trigger {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  padding: 20px 22px;
+  border-radius: 0;
+  background: #141619;
+  color: #f3f1ea;
+  border: 2px solid rgba(243, 241, 234, 0.28);
+  box-shadow: 5px 5px 0 rgba(243, 241, 234, 0.14);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.gate-trigger:hover,
+.gate-trigger:focus-visible,
+.gate-trigger.is-hovered {
+  transform: translate(-3px, -3px);
+}
+
+.gate-trigger-client:hover,
+.gate-trigger-client:focus-visible {
+  border-color: #e5a00d;
+  background: #1c1a15;
+  box-shadow: 7px 7px 0 #e5a00d;
+}
+
+.gate-trigger-developer:hover,
+.gate-trigger-developer:focus-visible {
+  border-color: #3bff6f;
+  background: #101714;
+  box-shadow: 7px 7px 0 #3bff6f;
+}
+
+.gate-trigger-casual:hover,
+.gate-trigger-casual:focus-visible {
+  border-color: #e05a33;
+  background: #1f1714;
+  box-shadow: 7px 7px 0 #e05a33;
+}
+
+.gate-trigger:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.gate-trigger-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #98978f;
+}
+
+.gate-trigger-client:hover .gate-trigger-head { color: #e5a00d; }
+.gate-trigger-developer:hover .gate-trigger-head { color: #3bff6f; }
+.gate-trigger-casual:hover .gate-trigger-head { color: #e05a33; }
+
+.gate-trigger-title {
+  font-family: var(--font-syne);
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.gate-trigger-micro {
+  font-size: 0.74rem;
+  color: #b8b6ad;
+}
+
+/* =================================================
+   MORPHED DOCK NAVIGATION
+   Desktop: Far-Left Vertical Architectural Icon Rail
+   Mobile: Far-Bottom Horizontal Native App Bar
+   ================================================= */
+.morph-dock {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--rail-w);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 8px;
+  background: var(--dark-bg);
+  color: var(--dark-ink);
+  border-right: 2px solid var(--accent);
+  animation: dock-slide-in 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dock-slide-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.dock-tabs,
+.dock-utils {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.dock-btn {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 0;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--dark-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.dock-btn:hover {
+  color: var(--dark-ink);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.dock-brand-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.dock-persona-btn.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.2);
+}
+
+.dock-pa-btn.is-open {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dock-sound-btn.is-muted {
+  opacity: 0.45;
+}
+
+.dock-pa-led {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+}
+
+.dock-pa-led.state-degraded {
+  background: #f59e0b;
+}
+
+.dock-mobile-label {
+  display: none;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.dock-tip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 5px 10px;
+  background: var(--dark-bg);
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.dock-btn:hover .dock-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* =================================================
+   WORKSPACE SHELL (NO Z-INDEX SO 3D BOKEH INTERLEAVES!)
+   ================================================= */
+.workspace-shell {
+  padding-left: var(--rail-w);
+  min-height: 100vh;
+}
+
+.workspace-shell.is-swapping {
+  opacity: 0.35;
+  transition: opacity 0.25s ease;
+}
+
+/* Error Boundary Recovery */
+.fatal-recovery-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #0d0e10;
+  color: #f3f1ea;
+}
+
+.fatal-recovery-card {
+  max-width: 500px;
+  padding: 28px;
+  border: 2px solid #ef4444;
+  background: #141619;
+  box-shadow: 6px 6px 0 #ef4444;
+}
+
+.fatal-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #f87171;
+}
+
+.fatal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* =================================================
+   MOBILE (< 768px):
+   3 Icons Align Horizontally at Far Bottom Edge Like a Native App
+   ================================================= */
+@media (max-width: 767px) {
+  .gate-stage {
+    padding: 16px 16px 24px;
+  }
+
+  .gate-hero-backdrop {
+    min-height: 28vh;
+  }
+
+  .gate-triggers {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .gate-trigger {
+    padding: 15px 16px;
+  }
+
+  .morph-dock {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    border-right: none;
+    border-top: 2px solid var(--accent);
+    animation: dock-up-mobile 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes dock-up-mobile {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .dock-tabs {
+    flex-direction: row;
+    flex: 1 1 auto;
+    justify-content: space-evenly;
+    gap: 4px;
+  }
+
+  .dock-utils {
+    flex-direction: row;
+    gap: 4px;
+  }
+
+  .dock-sound-btn {
+    display: none;
+  }
+
+  .dock-btn {
+    width: auto;
+    min-width: 52px;
+    height: 48px;
+    padding: 4px 8px;
+  }
+
+  .dock-mobile-label {
+    display: block;
+  }
+
+  .dock-tip {
+    display: none;
+  }
+
+  .workspace-shell {
+    padding-left: 0;
+    padding-bottom: calc(var(--mobile-dock-h) + 18px);
+  }
+
+  .fallback-status-bar {
+    bottom: 78px;
+    left: 12px;
+  }
+}
