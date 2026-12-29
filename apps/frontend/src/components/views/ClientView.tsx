@@ -58,10 +58,9 @@ export const ClientView: React.FC<ClientViewProps> = () => {
               custom web apps.
             </h1>
             <p className="editorial-lead">
-              Hi, I&apos;m <strong>{PROFILE_META.fullName}</strong> (OOA)—a full-stack software
-              engineer. Whether you need a business website, an e-commerce store, a school or
-              organization portal, or a custom workflow tool—or you&apos;re hiring for a software
-              engineering team—you&apos;re in the right place.
+              I&apos;m <strong>{PROFILE_META.fullName}</strong>, a full-stack software engineer. I
+              build business websites, online stores, school portals, and custom web apps. Need
+              something built or hiring for a team? Start below.
             </p>
 
             {/* Strict 2-Button Hero CTA Discipline */}
@@ -110,8 +109,7 @@ export const ClientView: React.FC<ClientViewProps> = () => {
               <h2 className="section-display">SERVICES &amp; CAPABILITIES</h2>
             </div>
             <p className="editorial-sub">
-              Clear scope, realistic timelines, and software built around how your business or
-              organization actually operates.
+              Clear scope, realistic timelines, and software built around how your business works.
             </p>
           </div>
 
@@ -163,8 +161,8 @@ export const ClientView: React.FC<ClientViewProps> = () => {
             <span className="chapter-index mono">[02] PROOF OF WORK · LIVE SHIPPED PROJECTS</span>
             <h2 className="section-display">SELECTED CASE STUDIES</h2>
             <p className="editorial-sub">
-              Real products built for businesses, institutions, and everyday users. Select a project
-              below to inspect the problem and outcome.
+              Real products built for businesses, schools, and everyday users. Pick a project below
+              to see the problem and what was built.
             </p>
 
             <div className="inventory-list" role="tablist" aria-label="Client Case Studies">
@@ -244,7 +242,13 @@ export const ClientView: React.FC<ClientViewProps> = () => {
               <span className="dock-corner br" aria-hidden="true" />
               {is2D && <FallbackCenterpiece2D persona="client" variant="dock" />}
               <div className="dock-frame-label mono">
-                <span>INTERACTIVE PROJECT TRAY · SCRAPZERO</span>
+                <span>
+                  {`INTERACTIVE PROJECT TRAY · ${
+                    activeCase.id === "case-scrapzero"
+                      ? "SCRAPZERO"
+                      : activeCase.client.split(" ")[0].toUpperCase()
+                  }`}
+                </span>
                 <span>{is2D ? "2D VIEW" : "CLICK ANY PANEL"}</span>
               </div>
             </div>
@@ -265,8 +269,8 @@ export const ClientView: React.FC<ClientViewProps> = () => {
               <h2 className="section-display">HIRING BRIEF</h2>
             </div>
             <p className="editorial-sub">
-              Hiring for a Full-Stack or Backend Software Engineer? Here is a fast, verified summary
-              with direct links to my Resume PDF, GitHub, and LinkedIn.
+              Hiring a full-stack or backend engineer? Here is a quick summary with links to my
+              Resume PDF, GitHub, and LinkedIn.
             </p>
           </div>
 
@@ -285,8 +289,8 @@ export const ClientView: React.FC<ClientViewProps> = () => {
             <span className="chapter-index mono">[04] HOW WE WORK</span>
             <h2 className="section-display">SIMPLE PROCESS. CLEAR DELIVERY.</h2>
             <p className="editorial-sub">
-              Whether you&apos;re scoping a new business build or reaching out about an engineering
-              role, you get direct communication and a reply within 24 hours.
+              Scoping a project or reaching out about a job? You get direct replies within 24
+              hours.
             </p>
 
             <ol className="client-process-list">

@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { authoritativeStateClient } from "../infra/authoritative-state-client.js";
 
 /**
@@ -9,22 +11,60 @@ import { authoritativeStateClient } from "../infra/authoritative-state-client.js
  * 3. Concurrency: State transitions are synchronously locked in local memory before network consumption.
  */
 
-import { AsyncLocalStorage } from "node:async_hooks";
-
 export const lockContextStorage = new AsyncLocalStorage();
 
-// In-memory fallback and concurrency lock registries
+const MAX_MEM_ENTRIES = 5000;
+
+// In-memory fallback and concurrency lock registries (bounded + TTL-evicted)
 // Key -> { ownerId: string, depth: number, release: Function }
 const localLocks = new Map();
 const memRateLimits = new Map();
 const memIpDailyQuotas = new Map();
 const memSessions = new Map();
+const memHistories = new Map();
 const memCache = new Map();
+const memChallenges = new Map();
+const memContactIdempotency = new Map();
 let memDailyCost = { date: new Date().toISOString().slice(0, 10), spend: 0 };
 
+const RELEASE_LOCK_LUA = `
+if redis.call("get", KEYS[1]) == ARGV[1] then
+  return redis.call("del", KEYS[1])
+else
+  return 0
+end
+`;
+
+const ATOMIC_INCR_WITH_TTL_LUA = `
+local current = redis.call("INCR", KEYS[1])
+if current == 1 then
+  redis.call("EXPIRE", KEYS[1], tonumber(ARGV[1]))
+end
+local ttl = redis.call("TTL", KEYS[1])
+return { current, ttl }
+`;
+
+function evictExpiredAndBound(map, isExpiredFn, maxEntries = MAX_MEM_ENTRIES) {
+  const now = Date.now();
+  for (const [k, v] of map.entries()) {
+    if (isExpiredFn(v, now)) {
+      map.delete(k);
+    }
+  }
+  if (map.size > maxEntries) {
+    const excess = map.size - maxEntries;
+    let removed = 0;
+    for (const k of map.keys()) {
+      map.delete(k);
+      removed++;
+      if (removed >= excess) break;
+    }
+  }
+}
+
 /**
- * Synchronous local memory re-entrant lock preventing socket exhaustion and race conditions.
- * Satisfies Invariant 3 with zero re-entrancy deadlocks.
+ * Synchronous local memory re-entrant lock + token-verified distributed Redis lock.
+ * Satisfies Invariant 3 with zero re-entrancy deadlocks and safe cross-instance release.
  */
 export async function acquireSessionLock(sessionId, timeoutMs = 5000) {
   const currentOwner = lockContextStorage.getStore() || `ctx_${sessionId}`;
@@ -64,14 +104,36 @@ export async function acquireSessionLock(sessionId, timeoutMs = 5000) {
   localLocks.set(sessionId, lockEntry);
 
   const lockKey = `lock:session:${sessionId}`;
+  const lockToken = crypto.randomUUID();
   let redisLockAcquired = false;
+
   try {
     if (authoritativeStateClient.status === "ready") {
-      const result = await authoritativeStateClient.set(lockKey, "locked", "PX", timeoutMs, "NX");
-      redisLockAcquired = result === "OK";
+      while (Date.now() - start <= timeoutMs) {
+        const result = await authoritativeStateClient.set(
+          lockKey,
+          lockToken,
+          "PX",
+          timeoutMs,
+          "NX"
+        );
+        if (result === "OK") {
+          redisLockAcquired = true;
+          break;
+        }
+        await new Promise((res) => setTimeout(res, 40));
+      }
+      if (!redisLockAcquired) {
+        localLocks.delete(sessionId);
+        release();
+        throw new Error(`Distributed lock timeout for session: ${sessionId}`);
+      }
     }
-  } catch {
-    // Graceful fallback to local mutex
+  } catch (err) {
+    if (String(err?.message || "").startsWith("Distributed lock timeout")) {
+      throw err;
+    }
+    // Graceful fallback to local mutex if Redis is unreachable
   }
 
   return async () => {
@@ -80,7 +142,7 @@ export async function acquireSessionLock(sessionId, timeoutMs = 5000) {
 
     try {
       if (redisLockAcquired && authoritativeStateClient.status === "ready") {
-        await authoritativeStateClient.del(lockKey);
+        await authoritativeStateClient.eval(RELEASE_LOCK_LUA, 1, lockKey, lockToken);
       }
     } catch {
       // Ignored during cleanup
@@ -92,7 +154,7 @@ export async function acquireSessionLock(sessionId, timeoutMs = 5000) {
 }
 
 /**
- * Sliding-window IP Rate Limiter
+ * Sliding-window IP Rate Limiter (atomic INCR + EXPIRE in Redis).
  * Maximum: 5 requests per 60 seconds per IP.
  */
 export async function recordIpHit(ip) {
@@ -102,11 +164,14 @@ export async function recordIpHit(ip) {
 
   try {
     if (authoritativeStateClient.status === "ready") {
-      const current = await authoritativeStateClient.incr(rateLimitKey);
-      if (current === 1) {
-        await authoritativeStateClient.expire(rateLimitKey, windowSec);
-      }
-      const ttl = await authoritativeStateClient.ttl(rateLimitKey);
+      const result = await authoritativeStateClient.eval(
+        ATOMIC_INCR_WITH_TTL_LUA,
+        1,
+        rateLimitKey,
+        String(windowSec)
+      );
+      const current = Number(Array.isArray(result) ? result[0] : 1);
+      const ttl = Number(Array.isArray(result) ? result[1] : windowSec);
       return {
         allowed: current <= maxRequests,
         remaining: Math.max(0, maxRequests - current),
@@ -117,7 +182,8 @@ export async function recordIpHit(ip) {
     console.warn(`[StateStore] Redis hit failure, falling back to local memory: ${err.message}`);
   }
 
-  // Local Memory Fallback
+  // Local Memory Fallback (TTL-evicted & bounded)
+  evictExpiredAndBound(memRateLimits, (v, now) => now > v.resetTime);
   const now = Date.now();
   const entry = memRateLimits.get(ip) || { count: 0, resetTime: now + windowSec * 1000 };
   if (now > entry.resetTime) {
@@ -133,6 +199,78 @@ export async function recordIpHit(ip) {
     remaining: Math.max(0, maxRequests - entry.count),
     resetSec: Math.ceil((entry.resetTime - now) / 1000),
   };
+}
+
+/**
+ * Atomically marks a PoW challenge candidate as consumed to block replay attacks.
+ * Returns true if newly consumed, false if it was already used.
+ */
+export async function consumePowChallenge(candidate, ttlSec = 120) {
+  const key = `pow:used:${crypto.createHash("sha256").update(candidate).digest("hex")}`;
+
+  try {
+    if (authoritativeStateClient.status === "ready") {
+      const res = await authoritativeStateClient.set(key, "1", "EX", ttlSec, "NX");
+      return res === "OK";
+    }
+  } catch {
+    // Fallback below
+  }
+
+  evictExpiredAndBound(memChallenges, (expiresAt, now) => now > expiresAt);
+  const now = Date.now();
+  const existing = memChallenges.get(key);
+  if (existing && now <= existing) {
+    return false;
+  }
+  memChallenges.set(key, now + ttlSec * 1000);
+  return true;
+}
+
+/**
+ * Atomic idempotency guard for contact form submissions across instances.
+ * Returns `{ replayed: true, id }` if duplicate within ttlSec, else stores and returns `{ replayed: false, id: submissionId }`.
+ */
+export async function getOrStoreContactIdempotency(dedupHash, submissionId, ttlSec = 300) {
+  const key = `contact:dedup:${dedupHash}`;
+
+  try {
+    if (authoritativeStateClient.status === "ready") {
+      const setRes = await authoritativeStateClient.set(key, submissionId, "EX", ttlSec, "NX");
+      if (setRes === "OK") {
+        return { replayed: false, id: submissionId };
+      }
+      const existingId = await authoritativeStateClient.get(key);
+      return { replayed: true, id: existingId || submissionId };
+    }
+  } catch {
+    // Fallback below
+  }
+
+  evictExpiredAndBound(memContactIdempotency, (v, now) => now > v.expiresAt);
+  const now = Date.now();
+  const existing = memContactIdempotency.get(key);
+  if (existing && now <= existing.expiresAt) {
+    return { replayed: true, id: existing.id };
+  }
+  memContactIdempotency.set(key, { id: submissionId, expiresAt: now + ttlSec * 1000 });
+  return { replayed: false, id: submissionId };
+}
+
+/**
+ * Releases a contact idempotency reservation when downstream persistence fails,
+ * so a subsequent retry is allowed to actually persist the lead.
+ */
+export async function clearContactIdempotency(dedupHash) {
+  const key = `contact:dedup:${dedupHash}`;
+  try {
+    if (authoritativeStateClient.status === "ready") {
+      await authoritativeStateClient.del(key);
+    }
+  } catch {
+    // Fallback cleanup below
+  }
+  memContactIdempotency.delete(key);
 }
 
 /**
@@ -156,6 +294,7 @@ export async function checkIpDailyBudget(ip) {
     // Fallback below
   }
 
+  evictExpiredAndBound(memIpDailyQuotas, (v, now) => now > v.resetTime);
   const now = Date.now();
   const entry = memIpDailyQuotas.get(ip) || { count: 0, resetTime: now + 86400 * 1000 };
   if (now > entry.resetTime) {
@@ -191,6 +330,7 @@ export async function createSession(sessionId, ip, initialCredits = 8, ttlSec = 
     // Fallback below
   }
 
+  evictExpiredAndBound(memSessions, (v, now) => now > v.expiresAt);
   memSessions.set(sessionId, {
     ip,
     creditsRemaining: initialCredits,
@@ -243,8 +383,6 @@ export async function getSession(sessionId) {
  * Rolling Conversation Window (FIFO Buffer with K=4 turns)
  * Prevents token bloat, keeps latency sub-second, and enforces bounded memory usage.
  */
-const memHistories = new Map();
-
 export async function getSessionHistory(sessionId) {
   const historyKey = `session:${sessionId}:history`;
 
@@ -257,7 +395,13 @@ export async function getSessionHistory(sessionId) {
     // Fallback below
   }
 
-  return memHistories.get(sessionId) || [];
+  const entry = memHistories.get(sessionId);
+  if (!entry) return [];
+  if (Date.now() > entry.expiresAt) {
+    memHistories.delete(sessionId);
+    return [];
+  }
+  return entry.turns;
 }
 
 export async function appendSessionHistory(sessionId, userQuery, assistantDialogue, maxTurns = 4) {
@@ -270,7 +414,6 @@ export async function appendSessionHistory(sessionId, userQuery, assistantDialog
     { role: "assistant", text: assistantDialogue.slice(0, 500) },
   ];
 
-  // Enforce strict rolling window of maxTurns (2 user, 2 assistant pairs)
   const trimmed = updated.slice(-maxTurns * 2);
 
   try {
@@ -282,7 +425,8 @@ export async function appendSessionHistory(sessionId, userQuery, assistantDialog
     // Fallback below
   }
 
-  memHistories.set(sessionId, trimmed);
+  evictExpiredAndBound(memHistories, (v, now) => now > v.expiresAt);
+  memHistories.set(sessionId, { turns: trimmed, expiresAt: Date.now() + 1800 * 1000 });
   return trimmed;
 }
 
@@ -291,7 +435,6 @@ export async function appendSessionHistory(sessionId, userQuery, assistantDialog
  * Automatically switches to degraded mode if either budget is spent.
  */
 export async function decrementSessionQuota(sessionId, ip) {
-  // Synchronous local lock boundary
   const releaseLock = await acquireSessionLock(sessionId);
 
   try {
@@ -300,10 +443,13 @@ export async function decrementSessionQuota(sessionId, ip) {
 
     if (authoritativeStateClient.status === "ready") {
       const sessionCredits = await authoritativeStateClient.hincrby(sessionKey, "credits", -1);
-      const ipUsage = await authoritativeStateClient.incr(ipQuotaKey);
-      if (ipUsage === 1) {
-        await authoritativeStateClient.expire(ipQuotaKey, 86400);
-      }
+      const ipEval = await authoritativeStateClient.eval(
+        ATOMIC_INCR_WITH_TTL_LUA,
+        1,
+        ipQuotaKey,
+        "86400"
+      );
+      const ipUsage = Number(Array.isArray(ipEval) ? ipEval[0] : 1);
 
       const isDegraded = sessionCredits <= 0 || ipUsage >= 10;
       if (isDegraded) {
@@ -323,6 +469,7 @@ export async function decrementSessionQuota(sessionId, ip) {
   }
 
   // Local Memory Fallback
+  evictExpiredAndBound(memIpDailyQuotas, (v, now) => now > v.resetTime);
   const sess = memSessions.get(sessionId);
   const ipQuota = memIpDailyQuotas.get(ip) || { count: 0, resetTime: Date.now() + 86400 * 1000 };
 
@@ -383,6 +530,7 @@ export async function setCachedResponse(canonicalKey, payload, ttlSec = 604800) 
     // Fallback
   }
 
+  evictExpiredAndBound(memCache, (v, now) => now > v.expiresAt);
   memCache.set(canonicalKey, {
     payload,
     expiresAt: Date.now() + ttlSec * 1000,

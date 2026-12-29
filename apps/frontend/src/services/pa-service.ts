@@ -7,6 +7,7 @@ import {
   type ClientPersona,
   type ResolutionTier,
 } from "../types/portfolio.js";
+import { apiUrl } from "./api-base.js";
 import { solveProofOfWork } from "./pow-client.js";
 import { resolveLocalKnowledge } from "./pa-knowledge.js";
 
@@ -33,9 +34,9 @@ class PAServiceClient {
       try {
         const powProof = await solveProofOfWork(`challenge_seed_${Date.now()}`, 3, 5000);
         const controller = new AbortController();
-        const timeoutId = window.setTimeout(() => controller.abort(), 3500);
+        const timeoutId = window.setTimeout(() => controller.abort(), 4500);
 
-        const res = await fetch("/api/v1/session/challenge", {
+        const res = await fetch(apiUrl("/session/challenge"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ powProof }),
@@ -68,6 +69,30 @@ class PAServiceClient {
     }
   }
 
+  private async postInteraction(
+    trimmed: string,
+    persona: ClientPersona,
+    currentRoute: string,
+    ticket: string | null,
+    signal: AbortSignal
+  ): Promise<Response> {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (ticket) {
+      headers["X-Session-Ticket"] = ticket;
+    }
+
+    return fetch(apiUrl("/pa/interaction"), {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        query: trimmed,
+        persona: toBackendPersona(persona),
+        currentRoute,
+      }),
+      signal,
+    });
+  }
+
   public async ask(
     query: string,
     persona: ClientPersona,
@@ -76,7 +101,7 @@ class PAServiceClient {
     const trimmed = query.trim().slice(0, 256);
     const localResult = resolveLocalKnowledge(trimmed, persona);
 
-    // 1. Fast L1 Local Resolution (<1ms, 0 tokens) for high-confidence known queries
+    // 1. Fast L1 Local Resolution (<1ms, 0 tokens) for high-confidence known intents
     if (localResult.matched) {
       return {
         dialogue: localResult.dialogue,
@@ -87,29 +112,41 @@ class PAServiceClient {
       };
     }
 
-    // 2. Escalate open-ended queries to L2 Zero-Trust Express + Gemini Backend
+    // 2. Acquire PoW session ticket BEFORE starting the LLM abort timer
     this.abortActiveQuery();
+    const ticket = await this.ensureSessionTicket();
+    if (!ticket) {
+      return {
+        dialogue: localResult.dialogue,
+        tier: "FALLBACK",
+        targetSelector: localResult.targetSelector,
+        suggestedReplies: localResult.suggestedReplies,
+        errorBanner: "Live AI gateway is offline. Answered with the local assistant.",
+      };
+    }
+
     const controller = new AbortController();
     this.activeAbort = controller;
-    const timeoutId = window.setTimeout(() => controller.abort(), 4500);
+    const timeoutId = window.setTimeout(() => controller.abort(), 9000);
 
     try {
-      const ticket = await this.ensureSessionTicket();
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (ticket) {
-        headers["X-Session-Ticket"] = ticket;
-      }
+      let res = await this.postInteraction(trimmed, persona, currentRoute, ticket, controller.signal);
 
-      const res = await fetch("/api/v1/pa/interaction", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          query: trimmed,
-          persona: toBackendPersona(persona),
+      // Retry once if the server reports expired/invalid ticket
+      if (res.status === 401) {
+        this.sessionTicket = null;
+        const freshTicket = await this.ensureSessionTicket();
+        if (!freshTicket) {
+          throw new Error("SESSION_EXPIRED");
+        }
+        res = await this.postInteraction(
+          trimmed,
+          persona,
           currentRoute,
-        }),
-        signal: controller.signal,
-      });
+          freshTicket,
+          controller.signal
+        );
+      }
 
       window.clearTimeout(timeoutId);
 
@@ -122,14 +159,8 @@ class PAServiceClient {
           targetSelector: localResult.targetSelector,
           suggestedReplies: localResult.suggestedReplies,
           rateLimitRetrySec: retrySec,
-          errorBanner: `Live AI rate limit reached — local assistant active (retry live mode in ${retrySec}s).`,
+          errorBanner: `Live AI rate limit reached. Local assistant active (retry in ${retrySec}s).`,
         };
-      }
-
-      if (res.status === 401) {
-        // Clear expired ticket so next request refreshes PoW
-        this.sessionTicket = null;
-        throw new Error("SESSION_EXPIRED");
       }
 
       if (!res.ok) {
@@ -161,8 +192,8 @@ class PAServiceClient {
         targetSelector: localResult.targetSelector,
         suggestedReplies: localResult.suggestedReplies,
         errorBanner: isAbort
-          ? "Live AI gateway timed out (cold start) — answered via L1 local engine."
-          : "Live AI gateway offline — answered via L1 local engine.",
+          ? "Live AI gateway timed out. Answered with the local assistant."
+          : "Live AI gateway is unavailable. Answered with the local assistant.",
       };
     } finally {
       if (this.activeAbort === controller) {

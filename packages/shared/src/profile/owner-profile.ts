@@ -58,7 +58,7 @@ export const OWNER_PROFILE: OwnerProfile = {
     shortName: "Opeyemi",
     initials: "OOA",
     handle: "Donops-07",
-    email: "ogunshinaopeyemi5@gmail.com",
+    email: "ogunshinaopeyemi07@gmail.com",
     location: "Osogbo & Lagos, Nigeria",
     role: "Full-Stack & Backend Systems Engineer · AI/ML Focus",
     academicRole: "Academic Director II · FOCITSA, Osun State University (2026/2027)",
@@ -73,7 +73,7 @@ export const OWNER_PROFILE: OwnerProfile = {
     betechified:
       "Graduate of the 14-week BeTechified Backend Software Engineering Bootcamp (Node.js, Express.js, RESTful APIs, MongoDB, Mongoose, JWT, bcrypt, Multer, Cloudinary, Render, and Vercel).",
     siwes:
-      "Completed an 11-week SIWES I industrial training placement at Community Innovation Hub (CIH) in Lagos (August–November 2026).",
+      "Completed two internships at Community Innovation Hub (CIH) in Lagos: the Entrepreneurship Student Internship (ESI, August-November 2025) and SIWES I industrial training (August-November 2026).",
     focitsa:
       "Academic Director II for FOCITSA at Osun State University (2026/2027); co-organized the December 2026 FOCITSA Leadership & Academic Symposium alongside launching focitsa.org; leads peer tutorials in university mathematics, physics, chemistry, Java, and Python; curates a faculty WhatsApp community for vetted tech scholarships and internships.",
     muytech:
@@ -91,7 +91,7 @@ export const OWNER_PROFILE: OwnerProfile = {
         "2D guillotine glass-cutting optimization engine and corporate web portal built for aluminium and glass fabricators at Muytech Aluminium System Enterprises in Ipaja, Lagos.",
       technicalHighlights: [
         "Zero kerf loss model tailored for diamond score-and-snap glass cutting",
-        "No default squaring trims—respects exact fabricator-specified sheet dimensions",
+        "No default squaring trims: respects exact fabricator-specified sheet dimensions",
         "Off-thread Node.js Piscina worker pool with Upstash Redis caching and printable pdfmake cut-sheets",
       ],
     },

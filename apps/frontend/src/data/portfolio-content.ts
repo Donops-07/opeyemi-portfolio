@@ -154,13 +154,13 @@ export const CLIENT_CASE_STUDIES: readonly ClientCaseStudy[] = [
   {
     id: "case-scrapzero",
     client: OWNER_PROFILE.projects.scrapzero.clientOrOrg,
-    title: "ScrapZero — Glass-Cutting Layout & Waste-Reduction Tool",
-    impactBadge: "LIVE SHOP-FLOOR TOOL",
+    title: "ScrapZero: Glass-Cutting Layout Tool",
+    impactBadge: "LIVE WORKSHOP TOOL",
     businessProblem:
-      "Glass and aluminium fabricators were spending time on manual sheet planning, where small measurement or layout mistakes led to avoidable offcut waste and slower turnaround.",
+      "Glass and aluminium fabricators were planning sheet cuts by hand, which took time and caused avoidable glass waste.",
     deliveredOutcome:
-      "Built a fast web tool that calculates exact glass-cutting layouts in seconds and exports shop-floor-ready printable cut-sheets—eliminating manual math errors and reducing offcut waste.",
-    roiHighlight: "Exact fabricator sheet dimensions with instant printable shop-floor cut-sheets.",
+      "Built a fast web app that calculates glass layouts in seconds and exports printable sheets for the workshop floor.",
+    roiHighlight: "Exact sheet sizes with printable workshop cut-sheets.",
     liveUrl: OWNER_PROFILE.projects.scrapzero.liveUrl,
     secondaryUrl: OWNER_PROFILE.projects.scrapzero.secondaryUrl,
     secondaryLabel: "Muytech Portal",
@@ -168,37 +168,37 @@ export const CLIENT_CASE_STUDIES: readonly ClientCaseStudy[] = [
   {
     id: "case-rightaware",
     client: OWNER_PROFILE.projects.rightaware.clientOrOrg,
-    title: "RightAware.ng — Civic & Legal Awareness Platform",
+    title: "RightAware.ng: Civic & Legal Help Platform",
     impactBadge: "EN & PIDGIN · WORKS OFFLINE",
     businessProblem:
-      "Everyday citizens needed clear, mobile-first access to legal rights and emergency guidance—including offline availability and Nigerian Pidgin accessibility.",
+      "Everyday people needed simple, phone-friendly legal rights info in both English and Nigerian Pidgin, even without internet.",
     deliveredOutcome:
-      "Developing a bilingual English and Nigerian Pidgin platform featuring offline rights cards, emergency triage workflows, and an embedded plain-language AI assistant.",
-    roiHighlight: "Accessible civic-tech designed for low-bandwidth and urgent mobile contexts.",
+      "Building a bilingual platform with offline rights cards, emergency steps, and a plain-language AI helper.",
+    roiHighlight: "Works on low data and urgent mobile situations.",
     liveUrl: OWNER_PROFILE.projects.rightaware.liveUrl,
   },
   {
     id: "case-kac",
     client: OWNER_PROFILE.projects.kac.clientOrOrg,
-    title: "Kolawole & Co. — Corporate Accounting & Tax Website",
-    impactBadge: "CORPORATE WEBSITE",
+    title: "Kolawole & Co.: Accounting & Tax Website",
+    impactBadge: "COMPANY WEBSITE",
     businessProblem:
-      "An accounting and tax advisory firm needed a fast, authoritative web presence to convert prospective corporate clients online.",
+      "An accounting and tax firm needed a fast, professional website so new business clients could find them and reach out.",
     deliveredOutcome:
-      "Built and launched a clean corporate website with clear service positioning and direct client inquiry pathways.",
-    roiHighlight: "Fast-loading corporate site built for executive trust and client inquiries.",
+      "Built and launched a clean website with clear service pages and simple contact options.",
+    roiHighlight: "Fast-loading website built for client inquiries.",
     liveUrl: OWNER_PROFILE.projects.kac.liveUrl,
   },
   {
     id: "case-focit",
     client: OWNER_PROFILE.projects.focitEcosystem.clientOrOrg,
-    title: "FOCIT Digital Ecosystem — Faculty Portal, Learning & Study Tools",
-    impactBadge: "INSTITUTIONAL PLATFORM",
+    title: "FOCIT Digital Ecosystem: Portal & Study Tools",
+    impactBadge: "SCHOOL PLATFORM",
     businessProblem:
-      "Students and faculty at UNIOSUN's Faculty of Computing & Information Technology needed unified digital tools for announcements, learning, and offline study.",
+      "Students and staff at UNIOSUN's computing faculty needed one place for updates, learning, and offline study notes.",
     deliveredOutcome:
-      "Maintains the live focitsa.org faculty portal alongside building a student learning platform, an offline-ready study knowledge base, and a QR Code Studio.",
-    roiHighlight: "Launched focitsa.org alongside the December 2026 Leadership & Academic Symposium.",
+      "Maintain the live focitsa.org portal and build a student learning app, an offline study library, and a QR Code Studio.",
+    roiHighlight: "Launched focitsa.org for the December 2026 Symposium.",
     liveUrl: OWNER_PROFILE.projects.focitEcosystem.liveUrl,
     secondaryUrl: OWNER_PROFILE.projects.focitEcosystem.secondaryUrl,
     secondaryLabel: "FOCIT Repo",
@@ -208,15 +208,15 @@ export const CLIENT_CASE_STUDIES: readonly ClientCaseStudy[] = [
 export const CLIENT_CAPABILITIES: readonly ClientCapability[] = [
   {
     id: "cap-corporate-web",
-    tag: "WEB PRESENCE",
+    tag: "WEBSITES",
     title: "Business & Corporate Websites",
     timeline: "2 – 3 Weeks",
     description:
-      "Fast, credible company websites designed to explain your services clearly and convert visitors into direct client inquiries.",
+      "Fast, clean company websites that clearly explain what you do and make it easy for customers to reach you.",
     deliverables: [
-      "Clean, mobile-first design tailored to your brand",
-      "Direct contact forms, WhatsApp/email handoff & SEO essentials",
-      "Fast global hosting with zero bloat",
+      "Mobile-friendly design built for your brand",
+      "Simple contact forms, WhatsApp/email links, and Google-ready setup",
+      "Fast, reliable hosting",
     ],
     proofLabel: "Live Proof: Kolawole & Co. ↗",
     proofUrl: OWNER_PROFILE.projects.kac.liveUrl,
@@ -227,39 +227,39 @@ export const CLIENT_CAPABILITIES: readonly ClientCapability[] = [
     title: "E-Commerce & Booking Platforms",
     timeline: "3 – 5 Weeks",
     description:
-      "Custom online storefronts, product catalogs, service booking flows, and order management dashboards built for smooth mobile checkout.",
+      "Online stores, product catalogs, booking pages, and order dashboards that work smoothly on phones.",
     deliverables: [
-      "Product/service catalogs with search, filters & cart flows",
-      "Payment gateway integration & automated order notifications",
-      "Simple admin dashboard to manage stock, prices & orders",
+      "Product or service listings with search, filters, and a cart",
+      "Online payments and order confirmation alerts",
+      "Easy admin page to update stock, prices, and orders",
     ],
   },
   {
     id: "cap-portals",
-    tag: "INSTITUTIONS",
+    tag: "SCHOOLS & ORGS",
     title: "School, Faculty & Organization Portals",
     timeline: "3 – 6 Weeks",
     description:
-      "Unified web portals for schools, faculties, and member organizations—covering announcements, student accounts, learning tools, and study resources.",
+      "Simple web portals for schools, faculties, and groups. Keep updates, member logins, and study files in one place.",
     deliverables: [
-      "Role-based login portals for admins, staff & students",
-      "Resource libraries designed to stay usable on low bandwidth",
-      "Event, timetable, and utility tools in one place",
+      "Separate logins for admins, staff, and students",
+      "File libraries that stay fast on slow connections",
+      "Event schedules and handy group tools in one site",
     ],
     proofLabel: "Live Proof: FOCITSA Portal ↗",
     proofUrl: OWNER_PROFILE.projects.focitEcosystem.liveUrl,
   },
   {
     id: "cap-custom-tools",
-    tag: "WORKFLOW & AI",
+    tag: "CUSTOM TOOLS",
     title: "Custom Business Tools & AI Assistants",
     timeline: "3 – 6 Weeks",
     description:
-      "Replace error-prone spreadsheets and repetitive manual calculations with fast, domain-accurate web tools, printable reports, and guided AI assistants.",
+      "Turn messy spreadsheets and slow manual math into simple web apps, printable reports, and helpful AI assistants.",
     deliverables: [
-      "Built around your team's exact daily workflow",
-      "Instant printable PDF reports, cut-sheets, or summaries",
-      "Guarded AI assistants grounded in your real documents",
+      "Built around how your team actually works",
+      "Printable PDF reports, cut-sheets, or summaries",
+      "AI helpers that only answer from your approved documents",
     ],
     proofLabel: "Live Proof: ScrapZero ↗",
     proofUrl: OWNER_PROFILE.projects.scrapzero.liveUrl,
@@ -270,20 +270,20 @@ export const CLIENT_PROCESS_STEPS: readonly ClientProcessStep[] = [
   {
     id: "proc-1",
     step: "01",
-    title: "Scope & Timeline",
-    detail: "We align on your exact goals, pages/features, budget, and a realistic delivery window.",
+    title: "Plan & Timeline",
+    detail: "We agree on the pages, features, budget, and delivery date up front.",
   },
   {
     id: "proc-2",
     step: "02",
-    title: "Build & Weekly Demos",
-    detail: "You see live preview links every week so we refine early with zero surprises.",
+    title: "Weekly Previews",
+    detail: "You get a live link every week so we can fix things early.",
   },
   {
     id: "proc-3",
     step: "03",
-    title: "Launch & Clean Handoff",
-    detail: "Deployed live, tested on mobile and desktop, with clear documentation for your team.",
+    title: "Launch & Handoff",
+    detail: "Tested on phone and desktop, launched live, with a clear guide for your team.",
   },
 ] as const;
 
@@ -301,7 +301,7 @@ export const RECRUITER_BRIEF: RecruiterBriefData = {
     },
     {
       id: "exp-siwes",
-      org: "Community Innovation Hub (SIWES I)",
+      org: "Community Innovation Hub (ESI 2025 & SIWES I 2026)",
       summary: OWNER_PROFILE.experience.siwes,
     },
     {
@@ -420,7 +420,7 @@ export const DEV_SYSTEM_SPECS: readonly DevSystemSpec[] = [
   {
     id: "sys-scrapzero",
     slug: "scrapzero",
-    name: "ScrapZero — 2D Guillotine Glass Cut Optimizer",
+    name: "ScrapZero: 2D Guillotine Glass Cut Optimizer",
     domain: "Industrial Compute · Production",
     constraint:
       "CPU-intensive 2D guillotine bin-packing blocks Node.js's single-threaded HTTP event loop under concurrent requests, while generic wood/metal optimizers force saw-kerf and squaring trim offsets that break diamond score-and-snap glass cutting.",
@@ -648,46 +648,46 @@ export const CASUAL_STORY_CHAPTERS: readonly CasualStoryChapter[] = [
   {
     id: "story-origins",
     number: "01",
-    title: "First-Principles Curiosity & AI/ML Path",
-    shortTitle: "First Principles & AI/ML",
+    title: "How I Got Into Software & AI",
+    shortTitle: "Software & AI Path",
     image: "/IMG_20251020_114844.jpg",
     imageAlt: "Opeyemi collaborating with fellow student engineers in a lab",
-    caption: "Learning computer science from first principles toward Artificial Intelligence.",
+    caption: "Started with backend code on the road toward AI and Machine Learning.",
     story:
-      "My long-term goal is Artificial Intelligence and Machine Learning—and I started with backend engineering to understand how real software holds together underneath. After finishing a 14-week backend engineering bootcamp and an 11-week industrial training placement at Community Innovation Hub in Lagos, I bring that same curiosity into every product I build.",
+      "I want to work in AI and Machine Learning, so I started with backend engineering to learn how real systems work under the hood. After a 14-week backend bootcamp and two internships at Community Innovation Hub in Lagos (ESI in 2025 and SIWES I in 2026), I now build full-stack web apps.",
   },
   {
     id: "story-uniosun",
     number: "02",
     title: "Teaching & Leadership at UNIOSUN",
-    shortTitle: "FOCITSA & Peer Tutorials",
+    shortTitle: "FOCITSA & Tutorials",
     image: "/PXL_20261008_104158635.jpg",
     imageAlt: "Opeyemi teaching university students in a lecture hall",
-    caption: "Serving as Academic Director II at FOCITSA (2026/2027) & leading STEM tutorials.",
+    caption: "Academic Director II at FOCITSA (2026/2027) and peer STEM tutor.",
     story:
-      "As a 300-level Computer Science student and Academic Director II for FOCITSA at Osun State University, I co-organized the December 2026 Leadership & Academic Symposium alongside launching focitsa.org. Outside lectures, I host peer study tutorials in math, physics, chemistry, Java, and Python, and share vetted tech scholarships and internships with students.",
+      "I'm a 300-level Computer Science student at Osun State University and Academic Director II for FOCITSA. I helped organize the December 2026 symposium, launch focitsa.org, and run peer tutorials in math, physics, chemistry, Java, and Python.",
   },
   {
     id: "story-factory",
     number: "03",
-    title: "Building ScrapZero for Lagos Glass Workshops",
+    title: "Building ScrapZero in Lagos",
     shortTitle: "ScrapZero in Lagos",
     image: "/scrapzero-showcase.png",
     imageAlt: "ScrapZero glass-cutting layout tool built for Muytech Aluminium in Ipaja, Lagos",
-    caption: "Turning workshop frustrations into practical software in Ipaja, Lagos.",
+    caption: "Solving real workshop problems at Muytech Aluminium, Ipaja.",
     story:
-      "Spending time with fabricators at Muytech Aluminium System Enterprises in Ipaja, Lagos taught me how easily generic software gets real work wrong. Instead of forcing them to adjust to an off-the-shelf tool, I built ScrapZero around how they actually measure, score, and cut glass—complete with printable sheets ready for the workshop floor.",
+      "Working with glass fabricators at Muytech Aluminium in Ipaja showed me how generic cutting apps miss the way real workshops cut glass. I built ScrapZero around their exact measurements and added printable sheets they can take straight to the floor.",
   },
   {
     id: "story-craft",
     number: "04",
-    title: "Shipping Useful Tools for Everyday People",
-    shortTitle: "Civic & Student Tools",
+    title: "Building Tools People Actually Use",
+    shortTitle: "Useful Everyday Apps",
     image: "/IMG_20251020_115148.jpg",
     imageAlt: "Opeyemi collaborating during a hands-on engineering session",
-    caption: "From RightAware.ng and Kolawole & Co. to student study bots.",
+    caption: "RightAware.ng, Kolawole & Co., and student study tools.",
     story:
-      "Whether I'm helping everyday Nigerians check their legal rights in English or Pidgin on RightAware.ng, launching a clean website for Kolawole & Co., or building a WhatsApp study tutor that actually helps students think through hard questions, I care most about software that feels clear and genuinely helpful.",
+      "I like building software that solves a clear, everyday problem. From helping people read their legal rights in English or Pidgin on RightAware.ng, to building a website for Kolawole & Co., to making a WhatsApp tutor that helps students think through homework.",
   },
 ] as const;
 
@@ -695,25 +695,25 @@ export const CASUAL_HIGHLIGHTS: readonly CasualHighlight[] = [
   {
     id: "casual-tutor",
     eyebrow: "AI FOR LEARNING",
-    title: "WhatsApp Study Tutor & Quiz Companion",
+    title: "WhatsApp Study Tutor & Quiz Bot",
     description:
-      "A WhatsApp study companion that refuses to hand out lazy homework answers—instead guiding STEM students step by step with helpful questions and practice quizzes.",
+      "A WhatsApp tutor that doesn't just hand out homework answers. It asks guiding questions and gives short practice quizzes so students actually learn.",
   },
   {
     id: "casual-focitsa",
     eyebrow: "CAMPUS & MENTORSHIP",
-    title: "FOCITSA Portal, Peer Tutorials & Opportunities Hub",
+    title: "FOCITSA Portal, Tutorials & Scholarships",
     description:
-      "Maintaining focitsa.org and student study tools, leading peer tutorials in math, physics, chemistry, Java, and Python, and curating vetted tech scholarships and internships.",
+      "Running focitsa.org, hosting peer tutorials in math, physics, chemistry, Java, and Python, and sharing vetted tech scholarships and internships.",
     linkUrl: OWNER_PROFILE.projects.focitEcosystem.liveUrl,
     linkLabel: "Visit focitsa.org ↗",
   },
   {
     id: "casual-rightaware",
     eyebrow: "CIVIC IMPACT",
-    title: "RightAware.ng — Clear Legal Rights Anywhere",
+    title: "RightAware.ng: Legal Rights Made Simple",
     description:
-      "A plain-language platform supporting English and Nigerian Pidgin, offline rights cards, emergency steps, and an AI guide so helpful legal knowledge works even on low data.",
+      "Plain-language legal info in English and Nigerian Pidgin, with offline rights cards, emergency steps, and an AI guide that works well on low data.",
     linkUrl: OWNER_PROFILE.projects.rightaware.liveUrl,
     linkLabel: "Explore RightAware.ng ↗",
   },
@@ -723,16 +723,16 @@ export const CASUAL_NOW_ITEMS: readonly { id: string; label: string; detail: str
   {
     id: "now-ai",
     label: "LEARNING",
-    detail: "Deepening my foundations in Artificial Intelligence & Machine Learning.",
+    detail: "Building my fundamentals in AI and Machine Learning.",
   },
   {
     id: "now-campus",
     label: "LEADING",
-    detail: "Serving as Academic Director II (FOCITSA, UNIOSUN) & running weekly STEM tutorials.",
+    detail: "Serving as Academic Director II at FOCITSA and running weekly STEM tutorials.",
   },
   {
     id: "now-building",
     label: "BUILDING",
-    detail: "Shipping practical web apps for Nigerian businesses, students, and everyday users.",
+    detail: "Making practical web apps for Nigerian businesses and students.",
   },
 ] as const;

@@ -37,7 +37,7 @@ const PERSONA_DWELL_RULES: Record<ClientPersona, readonly DwellRule[]> = {
       selector: "#section-client-hiring",
       dwellMs: 7000,
       message:
-        "Reviewing Opeyemi for an engineering role? Ask me about his backend stack, SIWES placement, or FOCITSA leadership.",
+        "Reviewing Opeyemi for an engineering role? Ask me about his backend stack, CIH internships (ESI 2025 & SIWES I 2026), or FOCITSA leadership.",
       suggestedReplies: [
         "Tell me about Opeyemi's experience",
         "Book a project inquiry",
@@ -83,7 +83,7 @@ const PERSONA_DWELL_RULES: Record<ClientPersona, readonly DwellRule[]> = {
       selector: "#section-dev-benchmarks",
       dwellMs: 7500,
       message:
-        "Reviewing the stack? Query any module—from Node.js RAG in the WhatsApp Socratic Tutor to off-thread Hashcash PoW.",
+        "Reviewing the stack? Ask about Node.js RAG in the WhatsApp Tutor or the Hashcash PoW worker.",
       suggestedReplies: [
         "Explain WhatsApp Socratic RAG",
         "Connect with Opeyemi on GitHub",
@@ -96,7 +96,7 @@ const PERSONA_DWELL_RULES: Record<ClientPersona, readonly DwellRule[]> = {
       selector: "#section-casual-story",
       dwellMs: 7500,
       message:
-        "Enjoying Opeyemi's story? Ask me about building ScrapZero for glass fabricators in Lagos—or how this 3D studio works!",
+        "Enjoying the story? Ask about ScrapZero in Lagos or how this site works.",
       suggestedReplies: [
         "Tell me about ScrapZero",
         "How does this 3D website work?",
@@ -118,7 +118,7 @@ const PERSONA_DWELL_RULES: Record<ClientPersona, readonly DwellRule[]> = {
       selector: "#section-casual-connect",
       dwellMs: 6500,
       message:
-        "Thinking about saying hello or asking about peer tutorials? Drop a quick note below—Opeyemi reads every message personally.",
+        "Thinking about saying hello or asking about tutorials? Drop a note below. Opeyemi reads every message.",
       suggestedReplies: [
         "Tell me Opeyemi's story",
         "How does this 3D website work?",

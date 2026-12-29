@@ -9,6 +9,9 @@ import { globalErrorBoundary } from "./middleware/error-boundary.js";
 
 export const app = express();
 
+// Respect single reverse-proxy hop (Render / Vercel) so req.ip is reliable and unspoofable
+app.set("trust proxy", 1);
+
 // Security and Pre-flight Layer
 app.use(helmet());
 app.use(
@@ -19,8 +22,8 @@ app.use(
   })
 );
 
-// Payload size clamp (Max 2KB)
-app.use(express.json({ limit: "2kb" }));
+// Payload size clamp (16KB fits 2,000-char contact forms + metadata safely without 413 faults)
+app.use(express.json({ limit: "16kb" }));
 
 // Route Assemblies
 app.use("/api/v1/pa", paRouter);

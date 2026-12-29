@@ -26,7 +26,7 @@ const DEV_NAV = [
   { id: "dn-contact", label: "PING", href: "#section-dev-contact" },
 ] as const;
 
-export const DeveloperView: React.FC<DeveloperViewProps> = ({ onAskPA }) => {
+export const DeveloperView: React.FC<DeveloperViewProps> = () => {
   const { stage, devFocusedArchNode, hoveredPartId, setDevFocusedArchNode, setHoveredPartId } =
     useAppStore();
   const { activeProject, openDeepDive, closeDeepDive } = useProjectDeepDiveParam(DEV_SYSTEM_SPECS);
@@ -94,13 +94,6 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({ onAskPA }) => {
               >
                 GITHUB ↗
               </a>
-              <button
-                type="button"
-                className="tactile-btn ghost mono"
-                onClick={() => onAskPA("How is this Three.js 3D website built?")}
-              >
-                ASK MY AI ASSISTANT
-              </button>
             </div>
 
             <div className="dev-quick-links mono" aria-label="Direct Recruiter Links">
@@ -139,7 +132,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({ onAskPA }) => {
             <span className="chapter-index mono">[01] 16 MODULES · INTERACTIVE 3D DECK</span>
             <h2 className="section-display">ARCHITECTURE &amp; STACK</h2>
             <p className="editorial-sub">
-              Press any 3D keycap in the dock—or select a subsystem below—to inspect its enforced
+              Press any 3D keycap in the dock, or pick a subsystem below, to inspect its enforced
               invariant and code boundary.
             </p>
 
@@ -416,19 +409,22 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({ onAskPA }) => {
           <div className="dev-deepdive-shell">
             <header className="dev-deepdive-header">
               <div>
-                <span className="dev-tier-badge mono">
-                  {activeProject.deepDive.repoVisibility.toUpperCase()} · ?project=
-                  {activeProject.slug}
-                </span>
+                <div className="dev-deepdive-badges mono">
+                  <span className="dev-tier-badge">
+                    {activeProject.deepDive.repoVisibility.toUpperCase()}
+                  </span>
+                  <span className="dev-query-badge">{`?project=${activeProject.slug}`}</span>
+                </div>
                 <h2 id="deepdive-dialog-title">{activeProject.name}</h2>
               </div>
               <button
                 type="button"
                 className="tactile-btn secondary compact"
                 onClick={closeDeepDive}
+                title="Close (Esc)"
                 aria-label="Close technical deep dive"
               >
-                CLOSE [ESC]
+                CLOSE
               </button>
             </header>
 

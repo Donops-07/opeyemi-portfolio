@@ -43,6 +43,7 @@
 
   --accent: #e5a00d;
   --accent-ink: #111110;
+  --accent-ink-on-light: #8a5600;
   --accent-alt: #1f2937;
   --display-font: var(--font-syne);
 }

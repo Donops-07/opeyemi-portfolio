@@ -40,16 +40,18 @@ export const ContactForm: React.FC<ContactFormProps> = ({
     setFieldErrors({});
     setOfflineFallback(false);
 
+    const rawTrimmed = message.trim();
     const intentPrefix = showIntentToggle
       ? inquiryIntent === "hiring"
         ? "[Hiring / Role] "
         : "[Client Project] "
       : "";
-    const payloadMessage = `${intentPrefix}${message.trim()}`;
+    const payloadMessage = `${intentPrefix}${rawTrimmed}`;
 
     const res = await submitContactInquiry({
       name,
       email,
+      rawMessage: rawTrimmed,
       message: payloadMessage,
       persona,
     });

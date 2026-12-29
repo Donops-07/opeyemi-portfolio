@@ -87,7 +87,7 @@
       "id": "route-impact",
       "path": "/impact",
       "title": "Leadership, Teaching & Engineering Path",
-      "description": "Academic Director II (FOCITSA, UNIOSUN), peer STEM tutorials, BeTechified bootcamp, and SIWES I at Community Innovation Hub",
+      "description": "Academic Director II (FOCITSA, UNIOSUN), peer STEM tutorials, BeTechified bootcamp, and ESI 2025 / SIWES I 2026 at Community Innovation Hub",
       "anchors": [
         { "id": "leadership", "selector": "#section-leadership", "label": "Academic & Community Leadership" },
         { "id": "metrics", "selector": "#section-impact-metrics", "label": "Engineering & Community Reach" }
@@ -98,6 +98,7 @@
         "academic director",
         "focitsa",
         "community innovation hub",
+        "esi",
         "siwes",
         "betechified",
         "tutorials",
@@ -148,9 +149,9 @@
     "#section-contact-form",
     "#section-direct-channels",
     "#section-client-hero",
-    "#section-client-roi",
+    "#section-client-services",
     "#section-client-cases",
-    "#section-client-engagements",
+    "#section-client-hiring",
     "#section-client-contact",
     "#section-dev-hero",
     "#section-dev-architecture",

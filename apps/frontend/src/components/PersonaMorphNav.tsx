@@ -21,7 +21,7 @@ const GATE_OPTIONS: Record<ClientPersona, GateOptionCopy> = {
     short: "Hire",
     microTag: "Websites · Portals · Tools · Hiring",
     previewLine:
-      "Switching to Clients & Hiring — websites, e-commerce, portals, custom business tools, proof of work, and my hiring brief.",
+      "Websites, online stores, school portals, custom tools, and my hiring brief.",
   },
   developer: {
     id: "developer",
@@ -30,7 +30,7 @@ const GATE_OPTIONS: Record<ClientPersona, GateOptionCopy> = {
     short: "Dev",
     microTag: "Systems · 16-Key 3D Deck · Code",
     previewLine:
-      "Switching to Developer View — matte hardware grid with a clickable 16-module 3D systems deck & live invariants.",
+      "Architecture notes, a clickable 16-key 3D systems deck, and code invariants.",
   },
   casual: {
     id: "casual",
@@ -39,7 +39,7 @@ const GATE_OPTIONS: Record<ClientPersona, GateOptionCopy> = {
     short: "Visitor",
     microTag: "Story · Photos · Community",
     previewLine:
-      "Switching to Visitor View — a warm, jargon-free look at Opeyemi's story, campus teaching, and community.",
+      "A simple, plain-English look at my story, teaching, and community work.",
   },
 };
 
@@ -97,7 +97,7 @@ export const PersonaMorphNav: React.FC = () => {
   if (persona === null) {
     const speech = hoveredGatePersona
       ? GATE_OPTIONS[hoveredGatePersona].previewLine
-      : "Hi, I'm Don Ops — Opeyemi's 3D assistant. Pick who you are and I'll reshape the whole world for you.";
+      : "Pick the view that fits you best.";
 
     return (
       <main
@@ -112,19 +112,30 @@ export const PersonaMorphNav: React.FC = () => {
         {/* Giant typographic anchor behind the live 3D patrolling PA */}
         <div className="gate-hero-backdrop" aria-hidden="true">
           <span className="gate-giant-name">OPEYEMI</span>
-          {stage === "FALLBACK_2D" && <span className="gate-2d-badge mono">DON OPS · 2D</span>}
+          {stage === "FALLBACK_2D" && <span className="gate-2d-badge mono">2D MODE</span>}
         </div>
 
-        {/* Minimal frameless lower strip: 1 PA line + 3 tactile buttons */}
+        {/* Clear identity headline + 1 PA line + 3 tactile perspective buttons */}
         <section className="gate-controls-band" aria-live="polite">
-          <div className="gate-pa-speech-row">
-            <span className="gate-pa-tag mono">DON OPS</span>
-            <p className="gate-pa-line">{speech}</p>
+          <div className="gate-identity-intro">
+            <h1 id="gate-heading" className="gate-identity-title">
+              Ogunshina Opeyemi Alabi | Full-Stack &amp; Backend Engineer
+            </h1>
+            <p className="gate-identity-sub">
+              Websites, portals, custom business tools, and reliable Node.js systems.
+            </p>
           </div>
 
-          <h1 id="gate-heading" className="sr-only">
-            Choose your visitor perspective
-          </h1>
+          <div className="gate-pa-speech-row">
+            <span
+              className={`gate-pa-tag mono ${
+                hoveredGatePersona ? `is-preview-${hoveredGatePersona}` : ""
+              }`}
+            >
+              DON OPS
+            </span>
+            <p className="gate-pa-line">{speech}</p>
+          </div>
 
           <nav className="gate-triggers" aria-label="Choose Visitor Perspective">
             {PERSONA_ORDER.map((id) => {
@@ -171,7 +182,7 @@ export const PersonaMorphNav: React.FC = () => {
         title="Return to Intro Gate"
         aria-label="Return to Intro Gate"
       >
-        <img src="/ooa-icon.png" alt="OOA" className="dock-brand-img" />
+        <img src="/ope_favicon-removebg-preview.png" alt="OOA" className="dock-brand-img" />
         <span className="dock-tip mono">INTRO GATE</span>
       </button>
 
@@ -189,7 +200,7 @@ export const PersonaMorphNav: React.FC = () => {
               disabled={isTransitioning}
               className={`dock-btn dock-persona-btn ${isActive ? "is-active" : ""}`}
               onClick={() => selectPersona(id)}
-              title={`${opt.title} — ${opt.microTag}`}
+              title={`${opt.title}: ${opt.microTag}`}
               aria-label={`Switch to ${opt.title}`}
             >
               <PersonaIcon persona={id} />

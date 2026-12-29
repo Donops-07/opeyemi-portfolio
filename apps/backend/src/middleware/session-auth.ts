@@ -1,8 +1,28 @@
 import type { Request, Response, NextFunction } from "express";
 import crypto from "node:crypto";
-import { getSession, createSession } from "../conversation-state/state-store.js";
+import { getSession } from "../conversation-state/state-store.js";
+import { resolveClientIp } from "../infra/client-ip.js";
 
-const HMAC_SECRET = process.env.SESSION_HMAC_SECRET || "fallback_32_byte_secret_key_prod_auth";
+const TICKET_TTL_MS = 30 * 60 * 1000;
+const CLOCK_SKEW_MS = 60 * 1000;
+
+function resolveHmacSecret(): string {
+  const configured = process.env.SESSION_HMAC_SECRET?.trim();
+  if (configured && configured.length >= 16) {
+    return configured;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "[SessionAuth] FATAL: SESSION_HMAC_SECRET (>= 16 chars) is required in production."
+    );
+  }
+  console.warn(
+    "[SessionAuth] SESSION_HMAC_SECRET unset or short; using dev-only ephemeral secret."
+  );
+  return crypto.createHash("sha256").update(`dev-ephemeral:${process.pid}`).digest("hex");
+}
+
+const HMAC_SECRET = resolveHmacSecret();
 
 export interface AuthenticatedRequest extends Request {
   sessionId?: string;
@@ -10,26 +30,50 @@ export interface AuthenticatedRequest extends Request {
   isSessionDegraded?: boolean;
 }
 
-export function generateSessionTicket(sessionId: string, ip: string): string {
-  const payload = `${sessionId}:${ip}:${Date.now()}`;
+export function generateSessionTicket(
+  sessionId: string,
+  ip: string,
+  issuedAtMs: number = Date.now()
+): string {
+  const payload = `${sessionId}|${ip}|${issuedAtMs}`;
   const signature = crypto.createHmac("sha256", HMAC_SECRET).update(payload).digest("hex");
-  return Buffer.from(`${payload}:${signature}`).toString("base64");
+  return Buffer.from(`${payload}|${signature}`, "utf8").toString("base64");
 }
 
-export function verifySessionTicket(ticket: string): { sessionId: string; ip: string } | null {
+export function verifySessionTicket(
+  ticket: string,
+  expectedIp?: string,
+  nowMs: number = Date.now()
+): { sessionId: string; ip: string; issuedAtMs: number } | null {
   try {
     const decoded = Buffer.from(ticket, "base64").toString("utf8");
-    const parts = decoded.split(":");
+    const parts = decoded.split("|");
     if (parts.length !== 4) return null;
 
-    const [sessionId, ip, timestamp, signature] = parts;
+    const [sessionId, ip, timestampRaw, signature] = parts;
+    if (!sessionId || !ip || !timestampRaw || !signature) return null;
+
+    const issuedAtMs = Number(timestampRaw);
+    if (!Number.isFinite(issuedAtMs) || issuedAtMs <= 0) return null;
+
+    // Enforce ticket TTL & future clock-skew bound
+    const ageMs = nowMs - issuedAtMs;
+    if (ageMs > TICKET_TTL_MS || ageMs < -CLOCK_SKEW_MS) return null;
+
+    // Enforce IP binding when provided
+    if (expectedIp && ip !== expectedIp) return null;
+
     const expectedSig = crypto
       .createHmac("sha256", HMAC_SECRET)
-      .update(`${sessionId}:${ip}:${timestamp}`)
+      .update(`${sessionId}|${ip}|${timestampRaw}`)
       .digest("hex");
 
-    if (crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig))) {
-      return { sessionId, ip };
+    const sigBuf = Buffer.from(signature, "utf8");
+    const expectedBuf = Buffer.from(expectedSig, "utf8");
+    if (sigBuf.byteLength !== expectedBuf.byteLength) return null;
+
+    if (crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+      return { sessionId, ip, issuedAtMs };
     }
   } catch {
     return null;
@@ -38,37 +82,45 @@ export function verifySessionTicket(ticket: string): { sessionId: string; ip: st
 }
 
 /**
- * Session Authentication Middleware
+ * Fail-closed Session Authentication Middleware.
+ * Requires a valid, non-expired, IP-bound X-Session-Ticket backed by an active session.
  */
 export async function sessionAuthMiddleware(
   req: AuthenticatedRequest,
-  _res: Response,
+  res: Response,
   next: NextFunction
 ): Promise<void> {
-  const forwarded = req.headers["x-forwarded-for"];
-  const clientIp = typeof forwarded === "string" ? forwarded.split(",")[0].trim() : req.ip || "127.0.0.1";
+  const clientIp = resolveClientIp(req);
   req.clientIp = clientIp;
 
   const ticketHeader = req.headers["x-session-ticket"];
-
-  if (typeof ticketHeader === "string") {
-    const verified = verifySessionTicket(ticketHeader);
-    if (verified) {
-      const session = await getSession(verified.sessionId);
-      if (session) {
-        req.sessionId = session.sessionId;
-        req.isSessionDegraded = session.isDegraded;
-        next();
-        return;
-      }
-    }
+  if (typeof ticketHeader !== "string" || !ticketHeader.trim()) {
+    res.status(401).json({
+      error: "SESSION_TICKET_REQUIRED",
+      message: "A verified session ticket is required to access this endpoint.",
+    });
+    return;
   }
 
-  // Fallback: Provision an ephemeral session for visitor
-  const ephemeralId = `sess_${crypto.randomBytes(8).toString("hex")}`;
-  await createSession(ephemeralId, clientIp);
-  req.sessionId = ephemeralId;
-  req.isSessionDegraded = false;
+  const verified = verifySessionTicket(ticketHeader.trim(), clientIp);
+  if (!verified) {
+    res.status(401).json({
+      error: "INVALID_SESSION_TICKET",
+      message: "Session ticket is invalid, expired, or bound to a different address.",
+    });
+    return;
+  }
 
+  const session = await getSession(verified.sessionId);
+  if (!session || session.ip !== clientIp) {
+    res.status(401).json({
+      error: "SESSION_EXPIRED",
+      message: "Session has expired or could not be found. Please request a new challenge.",
+    });
+    return;
+  }
+
+  req.sessionId = session.sessionId;
+  req.isSessionDegraded = session.isDegraded;
   next();
 }

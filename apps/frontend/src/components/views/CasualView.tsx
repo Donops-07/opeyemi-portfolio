@@ -44,15 +44,14 @@ export const CasualView: React.FC<CasualViewProps> = () => {
               [00] HELLO FROM {PROFILE_META.location.toUpperCase()}
             </span>
             <h1 className="giant-display">
-              CURIOSITY.
+              Hey, I&apos;m
               <br />
-              PEOPLE. CRAFT.
+              Opeyemi.
             </h1>
             <p className="editorial-lead">
-              Hey, I&apos;m <strong>{PROFILE_META.shortName}</strong> ({PROFILE_META.initials}).
               I&apos;m a 300-level Computer Science student and Academic Director II at FOCITSA
-              (Osun State University), heading toward Artificial Intelligence—while teaching peers
-              and building practical software for everyday problems.
+              (Osun State University). I&apos;m working toward AI and Machine Learning, teaching
+              fellow students, and building useful apps for everyday problems.
             </p>
 
             <div className="tactile-cta-row">
@@ -106,8 +105,8 @@ export const CasualView: React.FC<CasualViewProps> = () => {
               <h2 className="section-display">THE JOURNEY SO FAR</h2>
             </div>
             <p className="editorial-sub">
-              Four real snapshots from campus lectures, lab sessions, and building practical tools
-              for people around me.
+              Four real snapshots from lectures, lab sessions, and building tools for people around
+              me.
             </p>
           </div>
 
@@ -210,7 +209,7 @@ export const CasualView: React.FC<CasualViewProps> = () => {
             <ContactForm
               persona="casual"
               heading="Drop a note or ask about learning."
-              subtext="Whether you're a student, a fellow maker, or just stopped by to explore—I read every message personally."
+              subtext="Students, builders, or curious visitors: I read every message."
               messagePlaceholder="Say hi, ask about peer tutorials, or share what you're working on..."
               submitLabel="SEND NOTE →"
             />

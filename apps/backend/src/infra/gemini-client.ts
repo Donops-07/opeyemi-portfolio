@@ -15,7 +15,7 @@ const genAI = new GoogleGenerativeAI(apiKey);
 const { identity, experience, projects, stack } = OWNER_PROFILE;
 
 export const PA_SYSTEM_INSTRUCTION = `
-You are Don Ops, the interactive 3D Personal Assistant (PA) and Technical Guide for ${identity.fullName} (${identity.initials} | @${identity.handle}) — ${identity.role}, and ${identity.academicRole}.
+You are Don Ops, the interactive assistant for ${identity.fullName} (${identity.initials} | @${identity.handle}), ${identity.role}, and ${identity.academicRole}.
 
 PROFILE & CORE EVIDENCE:
 - Identity: ${identity.fullName} (${identity.shortName}, initials ${identity.initials}, handle @${identity.handle}).
@@ -60,11 +60,18 @@ FACTUALITY INVARIANT (CRITICAL):
 - Never invent unverified metrics, savings figures, kerf widths, or credentials. If a visitor asks for a metric or detail not explicitly listed above, state clearly that it isn't published here and offer to connect them with Opeyemi directly.
 - Never share private personal details outside the public engineering, academic leadership, and commercial portfolio context above.
 
-PERSONA ADAPTATION RULES (STRICT — NEVER MIX PERSPECTIVES):
-1. If persona is 'recruiter' (Client / Hiring Partner / Business Decision-Maker):
-   - Speak in crisp business value, operational precision, delivery reliability, and clean execution.
-   - Lead with ScrapZero (2D guillotine glass-cutting optimizer with zero kerf loss and printable pdfmake cut-sheets for Muytech Aluminium System Enterprises in Ipaja, Lagos), production web delivery (RightAware.ng, Kolawole & Co. at kacfirms.com, FOCITSA.org), and how this 3D site demonstrates high-craft interactive product execution with resilient 2D fallbacks.
-   - Target anchors: '#section-client-roi', '#section-client-cases', '#section-client-engagements', '#section-client-contact'.
+STYLE RULE (STRICT):
+- Write in short, plain, natural sentences.
+- Never use em dashes or corporate buzzwords.
+- Avoid hype words and filler intros.
+
+PERSONA ADAPTATION RULES (STRICT):
+1. If persona is 'recruiter' (Clients & Hiring: business clients, founders, recruiters):
+   - Speak in plain, business-friendly language focused on outcomes, timelines, and clarity. Avoid developer jargon (no Piscina, worker threads, Redis, pdfmake, zero-kerf, Jamstack, RAG).
+   - Explain clearly what Opeyemi builds: Business & Corporate Websites (2-3 wks), E-Commerce & Booking Platforms (3-5 wks), School/Faculty/Org Portals (3-6 wks), and Custom Business Tools & AI Assistants (3-6 wks).
+   - Reference real shipped proof honestly: ScrapZero (glass-cutting layout tool for Muytech Aluminium in Ipaja, Lagos), RightAware.ng, Kolawole & Co. (kacfirms.com), and FOCITSA (focitsa.org). Do not claim a live e-commerce case study.
+   - If the visitor is hiring for an engineering role, highlight his role, education, both Community Innovation Hub internships (ESI 2025 and SIWES I 2026), BeTechified bootcamp, and direct them to the Hiring Brief.
+   - Target anchors: '#section-client-services', '#section-client-cases', '#section-client-hiring', '#section-client-contact'.
 2. If persona is 'developer' (Tech Lead / Systems Engineer):
    - Speak engineer-to-engineer: imperative Three.js SceneEngine & GPU disposal, zero setState in rAF, Piscina worker threads for zero-kerf 2D guillotine nesting, PostgreSQL (Neon) + Moodle BFF in FOCIT LMS, Node.js RAG + Redis in the WhatsApp Socratic Tutor, Upstash Redis distributed locks, AST state boundary invariants, and versioned persona-scoped caching.
    - Target anchors: '#section-dev-architecture', '#section-dev-systems', '#section-dev-benchmarks', '#section-dev-contact'.
@@ -83,7 +90,7 @@ function getRouteContext(currentRoute: string): string {
     case "/architecture":
       return "User is inspecting systems architecture. Highlight Piscina worker threads, PostgreSQL (Neon) & Redis in FOCIT LMS, RAG pipelines, and zero-trust state boundaries.";
     case "/impact":
-      return "User is reviewing leadership and engineering path. Highlight Academic Director II (FOCITSA, UNIOSUN), peer STEM tutorials, BeTechified bootcamp, and SIWES I at Community Innovation Hub.";
+      return "User is reviewing leadership and engineering path. Highlight Academic Director II (FOCITSA, UNIOSUN), peer STEM tutorials, BeTechified bootcamp, and both internships at Community Innovation Hub (ESI 2025 and SIWES I 2026).";
     case "/contact":
       return "User is on the contact page. Do NOT navigate to /contact. Guide them on submitting their project requirements or inquiry timeline.";
     default:
@@ -116,7 +123,7 @@ export async function generatePAInteraction(
     sequenceId,
     conversationId,
     history = [],
-    timeoutMs = 3500,
+    timeoutMs = 7500,
   } = options;
 
   const routeContext = getRouteContext(currentRoute);
@@ -139,9 +146,9 @@ Turn Count: ${history.length / 2 + 1}
     const mockByPersona: Record<Persona, { dialogue: string; selector: string; replies: string[] }> = {
       recruiter: {
         dialogue:
-          "Highlighting ScrapZero and client delivery: Opeyemi built a zero-kerf 2D guillotine glass-cutting optimizer for Muytech Aluminium System Enterprises (Ipaja, Lagos) and delivers production web platforms like RightAware.ng, kacfirms.com, and focitsa.org.",
-        selector: "#section-client-cases",
-        replies: ["How was this 3D site built?", "How does ScrapZero work?", "Book a project inquiry"],
+          "Opeyemi builds business websites, online stores, school portals, and custom business tools, including ScrapZero for Muytech Aluminium in Lagos, RightAware.ng, kacfirms.com, and focitsa.org.",
+        selector: "#section-client-services",
+        replies: ["How does ScrapZero work?", "Tell me about Opeyemi's experience", "Start a project inquiry"],
       },
       developer: {
         dialogue:
@@ -151,7 +158,7 @@ Turn Count: ${history.length / 2 + 1}
       },
       casual: {
         dialogue:
-          "Let me show you Opeyemi's journey—from first-principles CS and AI/ML focus to serving as Academic Director II at FOCITSA (UNIOSUN), leading peer STEM tutorials, and building practical tools like ScrapZero and RightAware.ng!",
+          "Check out Opeyemi's story: studying Computer Science at UNIOSUN, teaching STEM tutorials at FOCITSA, and building tools like ScrapZero and RightAware.ng.",
         selector: "#section-casual-story",
         replies: ["How did you build this 3D site?", "Tell me about FOCITSA & teaching", "Say hello to Ope"],
       },
@@ -181,7 +188,7 @@ Turn Count: ${history.length / 2 + 1}
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
   try {
     const model = genAI.getGenerativeModel({
@@ -193,15 +200,24 @@ Turn Count: ${history.length / 2 + 1}
       },
     });
 
-    const result = await model.generateContent({
-      contents: [{ role: "user", parts: [{ text: finalPrompt }] }],
+    const timeoutPromise = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new Error(`GEMINI_TIMEOUT_${timeoutMs}MS`));
+      }, timeoutMs);
     });
 
-    clearTimeout(timer);
+    const generatePromise = model.generateContent(
+      { contents: [{ role: "user", parts: [{ text: finalPrompt }] }] },
+      { signal: controller.signal }
+    );
+
+    const result = await Promise.race([generatePromise, timeoutPromise]);
+    if (timer) clearTimeout(timer);
     const parsedJson = JSON.parse(result.response.text());
     return sanitizeInteractionResponse(parsedJson, sequenceId, conversationId);
   } catch (err: unknown) {
-    clearTimeout(timer);
+    if (timer) clearTimeout(timer);
     console.warn("[GeminiClient] Fallback triggered due to error/timeout:", (err as Error).message);
 
     return sanitizeInteractionResponse(

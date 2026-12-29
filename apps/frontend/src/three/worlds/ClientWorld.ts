@@ -26,17 +26,17 @@ export interface CutPanelSpec {
 }
 
 export const CUT_PANEL_SPECS: readonly CutPanelSpec[] = [
-  // Row 1 — ScrapZero Zero-Kerf Glass Sheet
+  // Row 1: ScrapZero Zero-Kerf Glass Sheet
   { id: "cut-scrapzero", caseId: "case-scrapzero", label: "SCRAPZERO // ZERO-KERF GLASS", title: "SCRAPZERO", sublabel: "0MM KERF", code: "A1", x: -1.32, z: -0.92, w: 1.56, d: 0.78, bgColor: "#141413", fgColor: "#F5EFE4", accentColor: "#E5A00D", plateHex: 0x1a1a18 },
   { id: "cut-guillotine", caseId: "case-scrapzero", label: "2D GUILLOTINE GLASS OPTIMIZER", title: "GUILLOTINE", sublabel: "2D PACK", code: "A2", x: 0.28, z: -0.92, w: 1.44, d: 0.78, bgColor: "#E5A00D", fgColor: "#111110", accentColor: "#111110", plateHex: 0xd9960b },
   { id: "cut-pdfmake", caseId: "case-scrapzero", label: "PDFMAKE PRINTABLE CUT-SHEETS", title: "PDFMAKE", sublabel: "CUT-SHEET", code: "A3", x: 1.56, z: -0.92, w: 0.96, d: 0.78, bgColor: "#26282C", fgColor: "#F5EFE4", accentColor: "#E5A00D", plateHex: 0x2a2d32 },
 
-  // Row 2 — Muytech + RightAware + KAC
+  // Row 2: Muytech + RightAware + KAC
   { id: "cut-muytech", caseId: "case-scrapzero", label: "MUYTECH ALUMINIUM · IPAJA, LAGOS", title: "MUYTECH", sublabel: "LAGOS, NG", code: "B1", x: -1.56, z: -0.02, w: 1.08, d: 0.82, bgColor: "#D6D1C6", fgColor: "#111110", accentColor: "#9A6700", plateHex: 0xcbc6ba },
   { id: "cut-rightaware", caseId: "case-rightaware", label: "RIGHTAWARE.NG · EN & PIDGIN", title: "RIGHTAWARE", sublabel: "CIVIC AI", code: "B2", x: -0.18, z: -0.02, w: 1.48, d: 0.82, bgColor: "#141413", fgColor: "#F5EFE4", accentColor: "#38BDF8", plateHex: 0x191b1f },
   { id: "cut-kac", caseId: "case-kac", label: "KOLAWOLE & CO · KACFIRMS.COM", title: "KACFIRMS", sublabel: "TAX & ACCT", code: "B3", x: 1.32, z: -0.02, w: 1.34, d: 0.82, bgColor: "#1E242E", fgColor: "#F5EFE4", accentColor: "#E5A00D", plateHex: 0x222936 },
 
-  // Row 3 — FOCITSA + Exact Trim + Sprint
+  // Row 3: FOCITSA + Exact Trim + Sprint
   { id: "cut-focit", caseId: "case-focit", label: "FOCITSA.ORG · FOCIT ECOSYSTEM", title: "FOCITSA", sublabel: "LMS + KB", code: "C1", x: -1.18, z: 0.88, w: 1.84, d: 0.78, bgColor: "#141413", fgColor: "#F5EFE4", accentColor: "#3BFF6F", plateHex: 0x181b19 },
   { id: "cut-trim", caseId: "case-scrapzero", label: "NO DEFAULT SQUARING TRIMS", title: "0MM TRIM", sublabel: "EXACT CUT", code: "C2", x: 0.34, z: 0.88, w: 1.02, d: 0.78, bgColor: "#DDD8CC", fgColor: "#111110", accentColor: "#111110", plateHex: 0xd0cbc0 },
   { id: "cut-sprint", caseId: "case-sprint", label: "START A PROJECT SPRINT", title: "SPRINT", sublabel: "2-6 WKS", code: "C3", x: 1.48, z: 0.88, w: 1.12, d: 0.78, bgColor: "#E5A00D", fgColor: "#111110", accentColor: "#111110", plateHex: 0xda980c },
@@ -56,7 +56,7 @@ interface CutPanelRuntime {
 }
 
 /**
- * Client World Centerpiece — The Live 3D "ScrapZero" Brushed-Aluminium Cutting Table.
+ * Client World Centerpiece: The Live 3D "ScrapZero" Brushed-Aluminium Cutting Table.
  * Assemble (Hero) → Explode into tumbling soft-blurred plates (Reading) →
  * Reassemble inside Interactive Proof Dock → Reassemble at Footer Finale.
  */

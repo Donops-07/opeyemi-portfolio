@@ -60,8 +60,9 @@ export class SceneEngine {
   private contextLostTimer: number | null = null;
 
   private lastHoveredId: string | null = null;
-  private currentBlurPx = 0;
   private lastLayerFront = true;
+  private scrollRafId: number | null = null;
+  private settleTimerId: number | null = null;
 
   private readonly layoutState: CenterpieceLayoutState = {
     phase: "hero",
@@ -171,11 +172,21 @@ export class SceneEngine {
     this.activeWorld = nextWorld;
 
     this.paActor.applyTheme(theme);
-    this.paActor.root.visible = theme !== "casual";
+    // Show the sculptural Don Ops orb strictly on the Landing Gate so it never overlaps text on content views.
+    this.paActor.root.visible = theme === "gate";
     this.hideHoverTag();
     this.lastHoveredId = null;
     this.syncSafeInsets();
     this.evaluateScrollAnchors();
+
+    if (this.settleTimerId !== null) {
+      window.clearTimeout(this.settleTimerId);
+    }
+    this.settleTimerId = window.setTimeout(() => {
+      if (!this.isDisposed) {
+        this.evaluateScrollAnchors();
+      }
+    }, 150);
   }
 
   public setPAState(state: PAState): void {
@@ -229,7 +240,7 @@ export class SceneEngine {
       this.layoutState.targetNdcY = 0;
       this.layoutState.scale = 1;
       this.layoutState.yaw = 0;
-      this.applyLayerDOF(0, true);
+      this.applyLayerDOF(true);
       return;
     }
 
@@ -240,7 +251,7 @@ export class SceneEngine {
       this.layoutState.targetNdcY = 0;
       this.layoutState.scale = 1;
       this.layoutState.yaw = 0;
-      this.applyLayerDOF(0, false);
+      this.applyLayerDOF(false);
       return;
     }
 
@@ -308,18 +319,15 @@ export class SceneEngine {
     this.layoutState.yaw =
       bestPhase === "footer" ? 0.36 : bestPhase === "dock" ? -0.24 : -0.34;
 
-    // Layering & Depth-of-Field Blur:
-    // Crisp foreground (zIndex 6, blur 0) when assembled; background soft bokeh (zIndex 1, blur 3.2px) when exploded
+    // Layering without expensive full-viewport CSS blur on WebGL canvas
     const isForeground = explodeFactor < 0.32;
-    const blurPx = explodeFactor > 0.2 ? Math.min(3.4, (explodeFactor - 0.2) * 4.2) : 0;
-    this.applyLayerDOF(blurPx, isForeground);
+    this.applyLayerDOF(isForeground);
   }
 
-  private applyLayerDOF(blurPx: number, isForeground: boolean): void {
+  private applyLayerDOF(isForeground: boolean): void {
     if (!this.stageLayerEl) return;
-    if (Math.abs(blurPx - this.currentBlurPx) > 0.15) {
-      this.currentBlurPx = blurPx;
-      this.stageLayerEl.style.filter = blurPx > 0.2 ? `blur(${blurPx.toFixed(1)}px)` : "none";
+    if (this.stageLayerEl.style.filter !== "none") {
+      this.stageLayerEl.style.filter = "none";
     }
     if (isForeground !== this.lastLayerFront) {
       this.lastLayerFront = isForeground;
@@ -447,8 +455,13 @@ export class SceneEngine {
   };
 
   private readonly handleScroll = (): void => {
-    if (this.isDisposed) return;
-    this.evaluateScrollAnchors();
+    if (this.isDisposed || this.scrollRafId !== null) return;
+    this.scrollRafId = requestAnimationFrame(() => {
+      this.scrollRafId = null;
+      if (!this.isDisposed) {
+        this.evaluateScrollAnchors();
+      }
+    });
   };
 
   private readonly handleResize = (): void => {
@@ -482,6 +495,14 @@ export class SceneEngine {
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
+    }
+    if (this.scrollRafId !== null) {
+      cancelAnimationFrame(this.scrollRafId);
+      this.scrollRafId = null;
+    }
+    if (this.settleTimerId !== null) {
+      clearTimeout(this.settleTimerId);
+      this.settleTimerId = null;
     }
     this.contextLostTimer = window.setTimeout(() => {
       if (!this.isDisposed && this.isPaused) {
@@ -524,9 +545,10 @@ export class SceneEngine {
       this.lastTimestamp = now;
       this.elapsedSec += deltaSec;
 
-      this.evaluateScrollAnchors();
       this.cameraRig.update(deltaSec);
-      this.paActor.update(this.elapsedSec, deltaSec, this.isMobile, this.layoutState);
+      if (this.paActor.root.visible) {
+        this.paActor.update(this.elapsedSec, deltaSec, this.isMobile, this.layoutState);
+      }
       this.activeWorld?.update(this.elapsedSec, deltaSec, this.layoutState, this.isMobile);
 
       this.renderer.render(this.scene, this.cameraRig.camera);
@@ -543,6 +565,14 @@ export class SceneEngine {
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
+    }
+    if (this.scrollRafId !== null) {
+      cancelAnimationFrame(this.scrollRafId);
+      this.scrollRafId = null;
+    }
+    if (this.settleTimerId !== null) {
+      clearTimeout(this.settleTimerId);
+      this.settleTimerId = null;
     }
     if (this.contextLostTimer !== null) {
       clearTimeout(this.contextLostTimer);

@@ -89,8 +89,17 @@
    ================================================= */
 .chapter-band {
   padding: 88px 40px;
+  scroll-margin-top: 76px;
   border-bottom: 1.5px solid rgba(128, 128, 128, 0.18);
   background-size: 40px 40px;
+}
+
+.chapter-band:last-of-type {
+  padding-bottom: 112px;
+}
+
+[data-waypoint] {
+  scroll-margin-top: 76px;
 }
 
 .band-light {
@@ -320,10 +329,29 @@
   border-style: solid;
 }
 
-.dock-corner.tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; }
-.dock-corner.tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; }
-.dock-corner.bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; }
-.dock-corner.br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; }
+.dock-corner.tl {
+  top: -2px;
+  left: -2px;
+  border-width: 3px 0 0 3px;
+}
+
+.dock-corner.tr {
+  top: -2px;
+  right: -2px;
+  border-width: 3px 3px 0 0;
+}
+
+.dock-corner.bl {
+  bottom: -2px;
+  left: -2px;
+  border-width: 0 0 3px 3px;
+}
+
+.dock-corner.br {
+  bottom: -2px;
+  right: -2px;
+  border-width: 0 3px 3px 0;
+}
 
 .dock-frame-label {
   display: flex;
@@ -781,6 +809,7 @@
    RESPONSIVE BREAKPOINTS
    ================================================= */
 @media (max-width: 980px) {
+
   .hero-split,
   .dock-split,
   .finale-split {
@@ -788,13 +817,13 @@
   }
 
   .dock-inventory-col,
-.hero-copy-col,
-.finale-left,
-.finale-right {
-  min-width: 0;
-}
+  .hero-copy-col,
+  .finale-left,
+  .finale-right {
+    min-width: 0;
+  }
 
-.dock-stage-col {
+  .dock-stage-col {
     position: relative;
     top: 0;
   }
@@ -1279,6 +1308,7 @@
   padding: 0;
   width: min(780px, calc(100vw - 28px));
   max-height: min(86vh, 760px);
+  overflow: hidden;
   background: #0b0c0e;
   color: #f2f1ec;
   border: 2px solid var(--accent);
@@ -1286,6 +1316,21 @@
   --band-ink: #f2f1ec;
   --band-muted: #b5b3aa;
   --band-border: rgba(242, 241, 236, 0.24);
+}
+
+.dev-deepdive-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dev-query-badge {
+  padding: 3px 8px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  border: 1px solid var(--band-border);
+  color: var(--band-muted);
 }
 
 .dev-deepdive-dialog::backdrop {
@@ -1317,9 +1362,34 @@
 .dev-deepdive-body {
   padding: 20px 22px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) #14161b;
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+.dev-deepdive-body::-webkit-scrollbar,
+.dev-deepdive-dialog .sharp-code-block::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dev-deepdive-body::-webkit-scrollbar-track,
+.dev-deepdive-dialog .sharp-code-block::-webkit-scrollbar-track {
+  background: #14161b;
+}
+
+.dev-deepdive-body::-webkit-scrollbar-thumb,
+.dev-deepdive-dialog .sharp-code-block::-webkit-scrollbar-thumb {
+  background: var(--accent);
+}
+
+.dev-deepdive-dialog .sharp-code-block {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) #14161b;
 }
 
 .dev-deepdive-section {
@@ -1338,6 +1408,7 @@
 }
 
 @media (max-width: 900px) {
+
   .dev-breakdown-grid,
   .dev-stack-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1580,8 +1651,23 @@
   max-width: 44ch;
 }
 
+.client-services-band .chapter-index,
+.client-hiring-band .chapter-index {
+  color: var(--accent-ink-on-light, #8a5600);
+}
+
+.client-services-band .inline-text-link,
+.client-hiring-band .inline-text-link {
+  color: var(--accent-ink-on-light, #8a5600);
+}
+
+.client-services-band .capability-cta:hover {
+  color: var(--accent-ink-on-light, #8a5600);
+}
+
 .scrapzero-roi-head label strong {
   color: var(--band-ink);
+  white-space: nowrap;
 }
 
 .scrapzero-roi-figure {
@@ -2116,6 +2202,7 @@
 }
 
 @media (max-width: 960px) {
+
   .client-hero-grid,
   .capability-grid,
   .recruiter-dossier,

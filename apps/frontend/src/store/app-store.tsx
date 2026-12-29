@@ -210,12 +210,12 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const markSceneReady = useCallback(() => {
-    // Brief crisp stepped-boot finish (~620ms) before tile dissolve
+    // Brief crisp stepped-boot finish (~180ms) before tile dissolve
     window.setTimeout(() => {
       setState((prev) =>
         prev.stage === "BOOTING" ? { ...prev, stage: prev.persona ? "ACTIVE" : "GATE" } : prev
       );
-    }, 620);
+    }, 180);
   }, []);
 
   const triggerWebGLFallback = useCallback((reason: string) => {

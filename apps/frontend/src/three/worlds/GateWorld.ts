@@ -26,7 +26,7 @@ export class GateWorld implements InteractiveWorldScene {
   constructor() {
     this.group.name = "GateWorld";
 
-    // 1. Client Token — Brushed Brass & Slate Precision Cut Tile
+    // 1. Client Token: Brushed Brass & Slate Precision Cut Tile
     const clientToken = new THREE.Group();
     const clientPlate = new THREE.Mesh(
       createBeveledPlateGeometry(1.15, 0.85, 0.14, 0.08, 0.025),
@@ -63,14 +63,17 @@ export class GateWorld implements InteractiveWorldScene {
     clientToken.position.set(-3.4, -0.35, -1.6);
     clientToken.rotation.set(0.55, 0.42, -0.08);
 
-    // 2. Developer Token — Sculpted Mechanical Key-Module
+    // 2. Developer Token: Sculpted Mechanical Key-Module
     const devToken = new THREE.Group();
+    const devKeyGeom = createTaperedKeycapGeometry(0.95, 0.95, 0.44, 0.11, 0.16);
+    devKeyGeom.computeBoundingBox();
+    const devKeyTopY = (devKeyGeom.boundingBox?.max.y ?? 0.51) + 0.005;
     const devKey = new THREE.Mesh(
-      createTaperedKeycapGeometry(0.95, 0.95, 0.44, 0.11, 0.16),
+      devKeyGeom,
       new THREE.MeshStandardMaterial({ color: 0x14171c, metalness: 0.25, roughness: 0.36 })
     );
     const devLegend = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.7, 0.7),
+      new THREE.PlaneGeometry(0.68, 0.68),
       new THREE.MeshBasicMaterial({
         map: createLegendTexture({
           title: "SYS",
@@ -83,7 +86,7 @@ export class GateWorld implements InteractiveWorldScene {
       })
     );
     devLegend.rotation.x = -Math.PI / 2;
-    devLegend.position.y = 0.485;
+    devLegend.position.y = devKeyTopY;
     const devHalo = new THREE.Mesh(
       new THREE.PlaneGeometry(1.65, 1.65),
       new THREE.MeshBasicMaterial({
@@ -99,7 +102,7 @@ export class GateWorld implements InteractiveWorldScene {
     devToken.position.set(0, -0.1, -2.2);
     devToken.rotation.set(0.62, 0.15, 0);
 
-    // 3. Casual Token — Beveled Cream Polaroid Frame
+    // 3. Casual Token: Beveled Cream Polaroid Frame
     const casualToken = new THREE.Group();
     const polaroidBase = new THREE.Mesh(
       createBeveledPlateGeometry(0.92, 1.12, 0.08, 0.05, 0.02),
@@ -200,21 +203,27 @@ export class GateWorld implements InteractiveWorldScene {
     const lerp = 1 - Math.exp(-5.5 * dt);
     const spreadX = isMobile ? 1.55 : 3.55;
 
-    const specs: Array<[ClientPersona, number, number]> = [
-      ["client", -spreadX, -0.35],
-      ["developer", 0, -0.05],
-      ["casual", spreadX, -0.35],
+    const specs: Array<[ClientPersona, number, number, number, number]> = [
+      ["client", -spreadX, -0.35, 0.42, 0],
+      ["developer", 0, -0.05, 0.15, 2.1],
+      ["casual", spreadX, -0.35, -0.42, 4.2],
     ];
 
-    for (const [id, xPos, baseY] of specs) {
+    for (const [id, xPos, baseY, baseYaw, phase] of specs) {
       const tok = this.tokens[id];
+      // Keep mobile Landing Gate clean without 3D tiles peeking behind stacked cards
+      tok.visible = !isMobile;
+      if (isMobile) continue;
+
       const active = this.previewPersona === id;
-      const s = (active ? 1.24 : this.previewPersona ? 0.84 : 1.0) * (isMobile ? 0.72 : 1.0);
+      const s = active ? 1.2 : this.previewPersona ? 0.86 : 1.0;
       tok.scale.lerp(new THREE.Vector3(s, s, s), lerp);
       tok.position.x += (xPos - tok.position.x) * lerp;
-      const bob = Math.sin(elapsedSec * 1.45 + (id === "client" ? 0 : id === "developer" ? 2.1 : 4.2)) * 0.14;
-      tok.position.y += (baseY + bob + (active ? 0.32 : 0) - tok.position.y) * lerp;
-      tok.rotation.y += dt * (active ? 0.95 : 0.28);
+      const bob = Math.sin(elapsedSec * 1.45 + phase) * 0.12;
+      tok.position.y += (baseY + bob + (active ? 0.28 : 0) - tok.position.y) * lerp;
+      // Gentle yaw oscillation keeps every legend upright and readable (never flips upside down)
+      const targetYaw = baseYaw + Math.sin(elapsedSec * (active ? 1.4 : 0.7) + phase) * 0.22;
+      tok.rotation.y += (targetYaw - tok.rotation.y) * lerp;
     }
 
     for (let i = 0; i < this.cubeSeeds.length; i++) {

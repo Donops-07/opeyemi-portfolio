@@ -48,7 +48,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               <button type="button" className="primary-action-btn" onClick={this.handleRecover}>
                 Reset Workspace &amp; Reload
               </button>
-              <a href="mailto:ogunshinaopeyemi5@gmail.com" className="secondary-action-btn">
+              <a href="mailto:ogunshinaopeyemi07@gmail.com" className="secondary-action-btn">
                 Email Opeyemi Directly
               </a>
             </div>

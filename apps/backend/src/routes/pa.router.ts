@@ -105,7 +105,7 @@ paRouter.post(
         // 5. Load bounded rolling history (Max 4 turns)
         const history = await getSessionHistory(sessionId);
 
-        // 6. Invoke Gemini LLM with dynamic context & 3500ms timeout
+        // 6. Invoke Gemini LLM with dynamic context & 7500ms timeout
         const interactionResponse = await generatePAInteraction({
           query,
           persona,
@@ -113,7 +113,7 @@ paRouter.post(
           sequenceId: Date.now(),
           conversationId: sessionId,
           history,
-          timeoutMs: 3500,
+          timeoutMs: 7500,
         });
 
         // 7. Ledger updates & Persona-Scoped Cache persistence

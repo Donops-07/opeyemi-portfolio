@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { recordIpHit } from "../conversation-state/state-store.js";
+import { resolveClientIp } from "../infra/client-ip.js";
 
 /**
  * Sliding Window IP Rate Limiter Middleware
@@ -10,8 +11,7 @@ export async function ipRateLimiterMiddleware(
   res: Response,
   next: NextFunction
 ): Promise<void> {
-  const forwarded = req.headers["x-forwarded-for"];
-  const clientIp = typeof forwarded === "string" ? forwarded.split(",")[0].trim() : req.ip || "127.0.0.1";
+  const clientIp = resolveClientIp(req);
 
   try {
     const result = await recordIpHit(clientIp);

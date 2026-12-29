@@ -32,7 +32,7 @@ export const PERSONA_THEMES: Record<ClientPersona, PersonaThemeConfig> = {
     paName: "Don Ops · Executive Advisor",
     paSubtitle: "Projects & Hiring Concierge",
     paGreeting:
-      "Welcome! I can help you scope a website, e-commerce store, portal, or custom tool—or walk you through Opeyemi's experience and shipped projects if you're hiring for a role.",
+      "Welcome! I can answer questions about websites, online stores, school portals, custom tools, or Opeyemi's background if you're hiring.",
     paStarterPrompts: [
       "What services does Opeyemi offer?",
       "How does ScrapZero work?",

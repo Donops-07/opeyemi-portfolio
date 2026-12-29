@@ -54,7 +54,7 @@ export const BootLoader: React.FC<BootLoaderProps> = ({ visible }) => {
           <div className="boot-bar-fill" style={{ width: `${pct}%` }} />
         </div>
 
-        <p className="boot-caption mono">loading: procedural 3d hardware &rarr; zero-trust gateway</p>
+        <p className="boot-caption mono">initializing interactive portfolio...</p>
       </div>
     </div>
   );

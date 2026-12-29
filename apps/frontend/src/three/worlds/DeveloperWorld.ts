@@ -64,7 +64,7 @@ interface KeyRuntime {
 }
 
 /**
- * Developer World Centerpiece — The 16-Module 3D Hardware Systems Deck.
+ * Developer World Centerpiece: The 16-Module 3D Hardware Systems Deck.
  * Sculpted vertex-tapered key-modules on a beveled matte-black chassis with
  * acid-mint underglow skirt, procedural CanvasTexture legends, idle living pulse,
  * and full Assemble → Explode/Blur → Reassemble lifecycle.
@@ -206,11 +206,17 @@ export class DeveloperWorld implements InteractiveWorldScene {
       });
     });
 
-    // 3. Ambient 30 Pixel Cubes (Acid Mint + Chalk)
-    const count = 30;
+    // 3. Subtle Ambient Pixel Cubes (Acid Mint + Chalk, desktop dock/hero only)
+    const count = 20;
     this.cubeSeeds = [];
-    const cubeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.1 });
-    this.floatCubes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.09, 0.09, 0.09), cubeMat, count);
+    const cubeMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.4,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.28,
+    });
+    this.floatCubes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.08, 0.08), cubeMat, count);
     const mint = new THREE.Color(0x3bff6f);
     const chalk = new THREE.Color(0xe2e8f0);
     for (let i = 0; i < count; i++) {
@@ -274,7 +280,15 @@ export class DeveloperWorld implements InteractiveWorldScene {
     this.currentPos.x += (targetX - this.currentPos.x) * lerp;
     this.currentPos.y += (targetY - this.currentPos.y) * lerp;
 
-    const desiredScale = layout.scale * (isMobile ? 0.54 : 0.78);
+    const anchorPresence = 1 - THREE.MathUtils.smoothstep(layout.explodeFactor, 0.28, 0.72);
+    // On mobile, show the 3D deck strictly when inside the dedicated dock slot so text stays crisp.
+    // On desktop, hide deck & confetti cleanly while reading between anchors.
+    this.deckRoot.visible = !isMobile
+      ? anchorPresence > 0.02
+      : layout.phase === "dock" && anchorPresence > 0.25;
+    this.floatCubes.visible = !isMobile && anchorPresence > 0.15;
+
+    const desiredScale = layout.scale * (isMobile ? 0.52 : 0.78);
     this.currentScale += (desiredScale - this.currentScale) * lerp;
     this.currentYaw += (layout.yaw - this.currentYaw) * lerp;
 

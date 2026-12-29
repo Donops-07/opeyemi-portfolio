@@ -19,15 +19,13 @@ export const PAInterface: React.FC<PAInterfaceProps> = ({ assistant }) => {
   const scrollAnchorRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-    const {
+  const {
     messages,
     isSubmitting,
     errorBanner,
     rateLimitSeconds,
-    isMuted,
     isTypingInputRef,
     sendMessage,
-    toggleMute,
     clearError,
   } = assistant;
 
@@ -93,15 +91,6 @@ export const PAInterface: React.FC<PAInterfaceProps> = ({ assistant }) => {
             </div>
 
             <div className="pa-win-controls">
-              <button
-                type="button"
-                className={`pa-mini-btn mono ${isMuted ? "is-muted" : ""}`}
-                onClick={toggleMute}
-                aria-pressed={isMuted}
-                title={isMuted ? "Unmute activity tips" : "Mute activity tips"}
-              >
-                {isMuted ? "QUIET" : "WATCH"}
-              </button>
               <button
                 type="button"
                 className="pa-mini-btn mono"
@@ -210,7 +199,7 @@ export const PAInterface: React.FC<PAInterfaceProps> = ({ assistant }) => {
         </section>
       )}
 
-      {/* Sharp Tactile Launcher Tab (Desktop bottom-right; hidden on mobile since dock has AI Chat) */}
+      {/* Compact Tactile Launcher Tab (Desktop bottom-right; hidden on mobile since dock has AI Chat) */}
       <button
         type="button"
         className={`pa-launcher-tab mono ${isPAOpen ? "is-open" : ""}`}
@@ -219,7 +208,7 @@ export const PAInterface: React.FC<PAInterfaceProps> = ({ assistant }) => {
         aria-label={isPAOpen ? "Close AI Chat" : "Open AI Chat"}
       >
         <span className={`pa-led state-${paState.toLowerCase()}`} aria-hidden="true" />
-        <span>ASK MY AI ASSISTANT</span>
+        <span>{isPAOpen ? "CLOSE CHAT" : "AI CHAT"}</span>
       </button>
     </aside>
   );
